@@ -18,7 +18,7 @@ S="${CLAUDE_PLUGIN_ROOT}/scripts"; T="<docs.repo>/<docs.testing>"
 3. **Gộp theo hiện tượng** (nguyên tắc 3). Nếu chỉ nghi cùng nguyên nhân thì tách riêng và ghi "có thể liên quan Nxx".
 4. **Tìm issue trùng** (đang mở):
    `node "$S/backlog.mjs" issues --type Bug --keyword "<màn hình hoặc message>"`, rồi `node "$S/backlog.mjs" issue <KEY> --comments` để đọc.
-   Nghi trùng thì đề xuất `action: comment` vào issue cũ.
+   Nghi trùng thì đề xuất `action: comment` vào issue cũ. Nội dung comment: **không ghi ngày test**, chỉ ghi các ý còn fail (giữ số (1), (2)… của bug gốc), TC liên quan, môi trường nếu khác bug gốc; kèm ảnh bằng chứng vẽ y như khi log bug (mục *Ảnh bằng chứng*), chèn bằng `{{img:<file>}}`.
 5. **Soạn** `BUGREPORT/<M>_Bug_Drafts_<YYYYMMDD>.md` theo mẫu của rule. Mẫu tham khảo là các file đã có trong `BUGREPORT/`. Mỗi bug có:
    `### Nxx · <Tiêu đề [Chức năng][Màn hình] Hiện tượng khi điều kiện>`, dòng `Hành động: new|comment <KEY> · Phụ trách: FE|BE`, và các mục Tiền điều kiện / Các bước tái hiện (URL rút gọn) / Kết quả thực tế / Kết quả mong đợi (ghi nguồn) / Evidence / Test case liên quan (`T<testId>: <TC> — <link test TestRail>`) / Ghi chú ("Nghi ngờ:", lệch spec thì ghi `【要確認・仕様差異】`).
    Thiếu thông tin thì ghi `[CẦN BỔ SUNG]`.

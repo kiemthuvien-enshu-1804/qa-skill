@@ -50,14 +50,20 @@ Bước 5. Kiểm tra hồi quy có giới hạn: chạy các TC cùng màn hìn
 Bước 6. Kết luận theo nguyên tắc 3 và soạn nháp comment theo MẪU COMMENT.
 
 # MẪU COMMENT
+Quy tắc chung cho mọi comment bug:
+- KHÔNG ghi ngày test/ngày verify trong nội dung comment (Backlog đã lưu thời điểm comment).
+- Chỉ ghi ý còn FAIL. Không liệt kê lại các ý đã đúng, không chép lại toàn bộ bug.
+  Bug có nhiều ý (1), (2), (3)… thì chỉ nêu số + nội dung các ý còn lỗi, giữ đúng số của bug gốc.
+- Ảnh đính kèm vẽ giống ảnh khi log bug (rule 03, mục Evidence): khung đỏ đánh số quanh từng ý
+  còn lỗi + cột ghi chú bên phải (Hiện tại → Đúng, kèm nguồn). Không gửi ảnh gốc.
+  Chèn ảnh vào comment ({{img:<tên file>}}) và đính kèm file.
+
 ## Khi PASS
 【Re-test: PASS】
-- Ngày verify: <yyyy-mm-dd>
-- Kết quả: Đã thực hiện lại các bước tái hiện, hiện tượng không còn xảy ra.
-  <1 dòng mô tả kết quả thực tế đúng như mong đợi>
+Hiện tượng không còn xảy ra.
 - TC đã chạy lại: <TC IDs> → PASS
-- Kiểm tra hồi quy: <TC IDs> → PASS
-- Evidence: <tên file ảnh> kèm khoanh đỏ vùng pass trên ảnh
+- Hồi quy: <TC IDs> → PASS
+{{img:<KEY>_retest_<mô tả>_PASS.png}}   (khung xanh quanh chỗ đã đúng)
 → Đóng bug.
 
 ## Khi FAIL
@@ -66,10 +72,13 @@ ghi **vẫn sai**, kèm thực tế (giữ nguyên chữ JA trên UI) và giá t
 KHÔNG ghi: các ý đã OK, ngày verify, môi trường/build, TC PASS/FAIL, bước tái hiện,
 danh sách evidence, tiêu đề 【Re-test】, dòng "Reopen".
 Ngoại lệ: chỉ ghi bước tái hiện / dữ liệu khi khác với lúc log bug.
-Chỉ đính kèm ảnh FAIL (khoanh đỏ vùng bug); không đính kèm ảnh PASS.
+Chỉ đính kèm ảnh FAIL, vẽ như khi log bug (khung đỏ đánh số chỉ quanh các ý còn sai + cột ghi chú);
+chèn vào comment bằng {{img:<KEY>_retest_<mô tả>_FAIL.png}}; không đính kèm ảnh PASS, không gửi ảnh gốc.
 
 Mẫu:
  - (3) Giờ 提出日時: **vẫn sai**. Popup của QA-S04 hiển thị 「提出日時: 2026/11/19 21:29」, trong khi thời điểm nộp thực tế là 2026/11/19 12:29 JST, tức vẫn lệch +9 giờ. API `GET /api/...` vẫn trả `submittedAt = "2026-11-19T12:29:18.833Z"`.
+
+{{img:<KEY>_retest_<mô tả>_FAIL.png}}
 
 → Nhờ @<dev> xem lại điểm (3). <nếu cần: có thể cần BE (<tên>) cùng xem ...>
 

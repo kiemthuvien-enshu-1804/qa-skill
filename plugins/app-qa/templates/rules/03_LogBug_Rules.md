@@ -83,7 +83,10 @@ Bước 2. Hiển thị ảnh trong phần mô tả theo cú pháp ảnh đính 
 Bước 3. Nếu công cụ không cho phép upload ảnh → vẫn tạo issue, ghi
         "[ẢNH CẦN ĐÍNH KÈM THỦ CÔNG: <tên file>]" trong mô tả, và đưa vào danh sách
         cuối để tôi đính kèm.
-Bước 4. Bug được duyệt dạng "comment vào issue cũ" → thêm comment gồm: ngày test,
-        môi trường, TC liên quan, ảnh mới. Không tạo issue mới.
+Bước 4. Bug được duyệt dạng "comment vào issue cũ" → thêm comment, không tạo issue mới:
+        - Không ghi ngày test. Chỉ ghi các ý còn fail (giữ số (1), (2)… của bug gốc),
+          môi trường nếu khác bug gốc, TC liên quan.
+        - Đính kèm ảnh vẽ giống ảnh khi log bug (mục Evidence): khung đỏ đánh số quanh
+          từng ý còn fail + cột ghi chú; chèn ảnh vào comment. Không gửi ảnh gốc.
 Bước 5. Lỗi khi tạo issue → không thử lại quá 1 lần, ghi vào báo cáo.
 
