@@ -138,7 +138,8 @@ Mỗi dự án một thư mục QA riêng, tách khỏi source code. Máy phải
    Claude chạy `init`, điền `qa-config.json` (`testrail`, `backlog`, `apps.login`, `accounts`), rồi `npm install && npm run setup`.
 5. **Tự điền `.env.local`:** mật khẩu tài khoản test, vd `QA_ADMIN_A_USER` / `QA_ADMIN_A_PASS` (tên biến khớp `accounts` trong `qa-config.json`).
 6. **Kiểm tra:** nói *"chạy doctor"*, bổ sung theo báo lỗi đến khi sạch.
-7. **Bắt đầu test:** `app-testcase` (viết TC → duyệt → import TestRail, tạo Test Run) → `app-testdata` → `app-run-test` → `app-bug-backlog` (duyệt → tạo issue Backlog) → `app-verify-bug` sau khi dev fix.
+7. **Bắt đầu test:** `app-testcase` (viết TC + RTM) → `app-testcase-review` (review độc lập, sửa đến khi ĐẠT) → duyệt → import TestRail, tạo Test Run → `app-testdata` → `app-run-test` → `app-bug-backlog` (duyệt → tạo issue Backlog) → `app-verify-bug` sau khi dev fix.
+   Change request / tài liệu đổi: `app-impact` → danh sách TC sửa / thêm / bỏ / chạy lại → duyệt → cập nhật CSV, TestRail, chạy lại.
    Bảo mật (1 lần cho cả webapp, nên làm trước đợt chẩn đoán của bên thứ ba): điền khối `security` trong `qa-config.json` → chạy **bộ common 21 TC** (`scripts/sec_common.run.mjs`, không cần thiết kế) → `app-security-testcase` sinh TC riêng (phân quyền, phiên, API, logic nghiệp vụ, reset, upload, input, CMS) → `app-run-test` → `app-bug-backlog`.
 8. **Commit thư mục QA** (khuyến nghị, xem [Có nên commit thư mục QA?](#có-nên-commit-thư-mục-qa)).
 
@@ -198,9 +199,11 @@ Khi plugin có bản mới, file mẫu trong thư mục QA cũ (`README.md`, `qa
 | Skill | Việc |
 |---|---|
 | `app-qa` | điều phối toàn bộ, init/doctor thư mục QA webapp |
-| `app-testcase` | thiết kế test case từ đặc tả + mockup → TestDesign.md + TestCase.csv, import TestRail |
+| `app-testcase` | thiết kế test case từ đặc tả + mockup → TestDesign.md + TestCase.csv (khoá truy vết Rule/Nguồn/Màn/API/Field/TD trong Remarks) + RTM, import TestRail |
+| `app-testcase-review` | review độc lập bộ TC (subagent mới, tự trích lại rule từ tài liệu gốc) theo checklist C1–C9 → `<M>_Review_<ngày>.md`, finding Cao chặn import TestRail |
+| `app-impact` | RTM đầy đủ (`tc_csv.mjs rtm`: rule ↔ nguồn ↔ màn/API ↔ TC ↔ kết quả chạy ↔ bug) + phân tích ảnh hưởng khi có CR / bug / Qxx (`tc_csv.mjs impact`: L1 trực tiếp, L2 hồi quy) → TC sửa/thêm/bỏ/chạy lại |
 | `app-security-testcase` | bảo mật theo danh mục `templates/rules/05_Security_Checklist.md` (rút từ báo cáo chẩn đoán UBsecure + OWASP ASVS): (1) **bộ common** 21 TC cố định (header, cookie, phiên, lộ file/debug/source map, token bị sửa…) `templates/security/SEC_Common_TestCase.csv`, chạy bằng `scripts/sec_common.run.mjs` chỉ với khối `security` trong config; (2) TC riêng của dự án (phân quyền/IDOR/tenant, phiên, API, logic nghiệp vụ, CMS, mật khẩu, reset, upload, input, CSRF, SSRF) → `SEC_Rieng_TestCase.csv`; đã đối chiếu đủ 137 case của `templates/security/WebApp_Security_Test_Cases.xlsx`, chạy bằng helper `scripts/sec_checks.mjs` |
 | `app-testdata` | script SQL/API tạo dữ liệu test (TD-xx) + cleanup |
 | `app-run-test` | chạy Test Run bằng Playwright, ảnh evidence/TC, ghi kết quả lên TestRail |
 | `app-bug-backlog` | TC FAIL → bản nháp bug (ảnh khung đỏ) → duyệt → tạo issue Backlog |
-| `app-verify-bug` | verify bug sau khi dev fix → đóng/reopen trên Backlog |
+| `app-verify-bug` | verify bug sau khi dev fix (hồi quy chọn theo RTM) → đóng/reopen trên Backlog |

@@ -4,6 +4,7 @@
 //
 //   node backlog.mjs ping | meta                         → project, format mô tả, issue type, priority, status, category, milestone, user
 //   node backlog.mjs issues [--keyword ".."] [--status "Open,In Progress"] [--assignee "Tên"|me] [--type Bug] [--parent 66] [--all]
+//        [--json <file>]   → ghi thêm key/status/summary/description ra JSON (nguồn bug cho tc_csv.mjs rtm --bugs)
 //   node backlog.mjs issue ENTORI_PJ-12 [--comments]
 //   node backlog.mjs download ENTORI_PJ-12 --out dir     → tải ảnh đính kèm của issue
 //   node backlog.mjs create --from <drafts.json> [--only N01,N02] [--apply]
@@ -155,6 +156,7 @@ const main = {
       out.push(...r);
       if (r.length < 100) break;
     }
+    if (args.json && args.json !== true) writeJson(args.json, out.map((i) => ({ key: i.issueKey, status: i.status?.name || '', assignee: i.assignee?.name || '', type: i.issueType?.name || '', summary: i.summary || '', description: i.description || '', updated: i.updated })));
     for (const i of out) console.log(`${i.issueKey}\t${i.status?.name}\t${i.assignee?.name || '-'}\t${i.issueType?.name}\t${i.summary}`);
     console.log(`# ${out.length} issue`);
   },

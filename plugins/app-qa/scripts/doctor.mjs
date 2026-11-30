@@ -53,7 +53,7 @@ else {
   if (!fs.existsSync(t)) fail(`docs.testing không tồn tại: ${t}`);
   else {
     const rules = fs.existsSync(path.join(t, 'RULES')) ? fs.readdirSync(path.join(t, 'RULES')) : [];
-    for (const [n, label] of [['01', 'Test case'], ['02', 'Run test'], ['03', 'Log bug'], ['04', 'Verify bug']]) {
+    for (const [n, label] of [['01', 'Test case'], ['02', 'Run test'], ['03', 'Log bug'], ['04', 'Verify bug'], ['06', 'Review test case'], ['07', 'Truy vết / ảnh hưởng']]) {
       const f = rules.find((x) => x.startsWith(n) && x.endsWith('.md'));
       f ? ok(`RULES ${label}: ${f}`) : warn(`RULES thiếu ${n}_* (${label}) — skill dùng rule mặc định của plugin (chạy init để chép sang)`);
     }

@@ -11,12 +11,15 @@ File này do plugin quản lý — `init` sẽ làm mới nó.
 
 ## Quy trình
 
-1. `app-testcase`: đặc tả + mockup → TestDesign.md + TestCase.csv
-2. `app-testdata`: dữ liệu TD-xx (SQL/API) + README + cleanup
-3. Import lên TestRail, tạo Test Run
-4. `app-run-test`: chạy từng TC, 1 ảnh/TC, ghi TestRail
-5. `app-bug-backlog`: soạn nháp bug → **duyệt** → tạo issue Backlog
-6. `app-verify-bug`: sau khi dev fix → retest → **duyệt** → cập nhật Backlog + TestRail
+1. `app-testcase`: đặc tả + mockup → TestDesign.md + TestCase.csv + RTM.csv
+2. `app-testcase-review`: review độc lập → Review.md, sửa đến khi **ĐẠT**
+3. `app-testdata`: dữ liệu TD-xx (SQL/API) + README + cleanup
+4. Import lên TestRail, tạo Test Run
+5. `app-run-test`: chạy từng TC, 1 ảnh/TC, ghi TestRail
+6. `app-bug-backlog`: soạn nháp bug → **duyệt** → tạo issue Backlog
+7. `app-verify-bug`: sau khi dev fix → retest + hồi quy theo RTM → **duyệt** → cập nhật Backlog + TestRail
+
+Khi có change request / tài liệu đổi / câu hỏi Qxx được chốt: `app-impact` → TC cần sửa / thêm / bỏ / chạy lại → **duyệt** → cập nhật.
 
 Bắt đầu: trong Claude Code nói "kiểm tra cấu hình QA" (doctor), rồi "viết test case cho <chức năng>".
 Script nằm trong plugin: Claude gọi `node "${CLAUDE_PLUGIN_ROOT}/scripts/<doctor|testrail|backlog|tc_csv|annotate>.mjs"` tại thư mục này.

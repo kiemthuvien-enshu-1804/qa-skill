@@ -20,7 +20,12 @@ S="${CLAUDE_PLUGIN_ROOT}/scripts"
 3. **Kiểm build** trên môi trường test (theo `envs.<env>.build`: footer, API, hoặc hỏi người dùng) và so với bản fix. Không xác định được, hoặc build cũ hơn bản fix → **CHƯA DEPLOY**, không verify.
 4. **Retest bước tái hiện**: viết đúng các bước tái hiện của bug thành `tc('<BUG_KEY>', ...)` trong `e2e/retest_<YYYYMMDD>.run.mjs` (copy từ `run_template.mjs`). Không đổi bước hay dữ liệu.
    Ảnh gốc của bug để so sánh: `node "$S/backlog.mjs" download <KEY> --out runs/retest_<YYYYMMDD>/orig/<KEY>`.
-5. **Chạy lại mọi TC liên quan**, cộng thêm **hồi quy giới hạn**: tối đa `review.regressionLimit` (5) TC cùng màn hình/chức năng với phần dev sửa, ưu tiên P1. Ghi rõ đã chạy những TC nào. Dùng `--suffix retest` để ảnh có tên `{BUG_KEY|TC_ID}_retest_{PASS|FAIL|BLOCKED}.png`:
+5. **Chạy lại mọi TC liên quan**, cộng thêm **hồi quy giới hạn** chọn theo RTM (không chọn theo cảm tính):
+   ```bash
+   T="<docs.repo>/<docs.testing>"
+   node "$S/tc_csv.mjs" impact "$T"/TESTCASE/*_TestCase.csv --tc <TC liên quan> [--api <API dev sửa>] [--screen <màn dev sửa>] --limit <review.regressionLimit>
+   ```
+   L1 chạy hết. Hồi quy lấy tối đa `review.regressionLimit` (5) TC đầu của L2 (đã xếp P1 → cùng rule → cùng API → cùng màn); dòng `--only` cuối output dùng được ngay. Comment fix của dev nói sửa phần dùng chung (API, component, dữ liệu) thì nêu ở Phần E để người dùng quyết có nới giới hạn hay không. Ghi rõ đã chạy những TC nào và vì sao (L1/L2). Bug thành `[Lỗi spec/mockup]` → đề xuất chạy `app-impact` như một CR. Dùng `--suffix retest` để ảnh có tên `{BUG_KEY|TC_ID}_retest_{PASS|FAIL|BLOCKED}.png`:
    ```bash
    R=runs/retest_<YYYYMMDD>
    APPQA_ROOT="${CLAUDE_PLUGIN_ROOT}" node e2e/retest_<YYYYMMDD>.run.mjs --env test --out $R --suffix retest --build <build>

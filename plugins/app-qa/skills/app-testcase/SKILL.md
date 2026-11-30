@@ -1,6 +1,6 @@
 ---
 name: app-testcase
-description: Thiết kế test case webapp theo hướng rủi ro từ tài liệu đặc tả trên git + mockup Claude Design — trích rule, câu hỏi, chọn kỹ thuật (BVA/EP/Decision Table/State/Pairwise), gộp & chống trùng, RTM + coverage — xuất TestDesign.md + TestCase.csv theo template, rồi (khi được duyệt) import TestRail và tạo Test Run.
+description: Thiết kế test case webapp theo hướng rủi ro từ tài liệu đặc tả trên git + mockup Claude Design — trích rule, câu hỏi, chọn kỹ thuật (BVA/EP/Decision Table/State/Pairwise), gộp & chống trùng, khoá truy vết (Rule/Nguồn/Màn/API/Field/TD) + RTM + coverage — xuất TestDesign.md + TestCase.csv theo template, qua review độc lập (app-testcase-review), rồi (khi được duyệt) import TestRail và tạo Test Run.
 ---
 
 # Thiết kế test case (rule 01)
@@ -8,7 +8,7 @@ description: Thiết kế test case webapp theo hướng rủi ro từ tài li�
 **Đọc trước:** `<docs.repo>/<docs.testing>/RULES/01_*.md`. Nếu dự án không có thì đọc `${CLAUDE_PLUGIN_ROOT}/templates/rules/01_TestCase_Rules.md`. File rule là chuẩn: vai trò, quy trình 4 bước, G1–G6, D1–D3, giới hạn độ chi tiết, priority, định dạng Phần A–F, checklist tự kiểm, yêu cầu coverage. Skill này chỉ nêu cách áp dụng.
 
 ## 1. Thu thập đầu vào (hỏi người dùng những mục còn thiếu, đừng đoán)
-- **Phạm vi**: module, màn hình, mục tài liệu. Đối chiếu nhánh docs bằng `git -C <docs.repo> log -1 --format="%h %ad" -- <file>`, ghi version và ngày của tài liệu nguồn.
+- **Phạm vi**: module, màn hình, mục tài liệu. Đối chiếu nhánh docs bằng `git -C <docs.repo> log -1 --format="%h %ad" -- <file>`, ghi commit (hash) và ngày của từng file tài liệu nguồn vào bảng thông tin. Commit này là mốc để `app-impact` so diff khi có change request.
 - **Tài liệu**: file đặc tả chính, nhật ký thay đổi (CH-xxx), Q&A, requirement liên quan.
 - **Mockup**: bản export trong `design.local` (HTML/MD/ảnh màn hình) đọc trực tiếp được. Link `design.url` dùng để ghi nguồn. Không đọc được mockup thì ghi `[Mockup không thể hiện]` vào Remarks, không bịa.
 - **TC đã có**: liệt kê `TESTCASE/*_TestCase.csv` (`node "$S/tc_csv.mjs" list <csv>`), không test lại.
@@ -38,10 +38,10 @@ Màn hình **hiển thị dữ liệu cá nhân** (hồ sơ, đơn hàng, lịch
 Sau khi đổi, đi qua ít nhất một trong các đường quay lại: **`returnTo` / redirect sau login**, **F5**, **Back** của trình duyệt. Mong đợi: không còn thấy dữ liệu của tài khoản / vai trước (kể cả trong form đã điền sẵn, cache, state phía client), màn hoàn tất không hiển thị lại hay gửi lại kết quả của người trước, `returnTo` không đưa sang trang mà vai mới không có quyền. Gộp các đường `returnTo` / F5 / Back vào cùng TC khi được (≤ 6 bước), tách TC khi mong đợi khác nhau. Remarks ghi `Rule: <mã> | Đổi vai giữa luồng`. Tài liệu không nói gì về hành vi này thì vẫn viết TC và thêm câu hỏi Qxx cho `specOwner`.
 
 ## 3. Đầu ra (theo mẫu đã dùng trong `TESTCASE/`)
-- `TESTCASE/<M>_<Ten-chuc-nang>_TestDesign.md` gồm: bảng thông tin (link CSV, rule áp dụng, tài liệu nguồn kèm version/ngày, ngày lập), **0. Phạm vi** (trong / ngoài phạm vi kèm lý do, các đầu vào theo rule), **1. Dữ liệu kiểm thử TD-xx**, Phần A (rule), B (câu hỏi), D (ma trận truy vết), E (thống kê), F (đề xuất bổ sung), RTM + % coverage + requirement chưa test được + rủi ro.
+- `TESTCASE/<M>_<Ten-chuc-nang>_TestDesign.md` gồm: bảng thông tin (link CSV, rule áp dụng, tài liệu nguồn kèm version/ngày, ngày lập), **0. Phạm vi** (trong / ngoài phạm vi kèm lý do, các đầu vào theo rule), **1. Dữ liệu kiểm thử TD-xx**, Phần A (rule), B (câu hỏi), D (ma trận truy vết), E (thống kê), F (đề xuất bổ sung), G (lịch sử thay đổi, để trống ở lần đầu), RTM + % coverage + requirement chưa test được + rủi ro. Phần A có thêm cột Màn / API.
 - `TESTCASE/<M>_<Ten-chuc-nang>_TestCase.csv` (Phần C): header **y hệt** CSV template trong `RULES/`, mã hoá **UTF-8 có BOM**, xuống dòng trong ô bằng `\n` và đặt ô trong ngoặc kép.
   - Steps và Expected đánh số `1.` `2.` và tương ứng 1-1. Tối đa 6 bước.
-  - Remarks ghi: `Rule: <mã> | Nguồn: <mục tài liệu> | Mockup: ...`. Lệch tài liệu và mockup thì ghi `[Tài liệu ≠ Mockup] ... → xác nhận <specOwner>`.
+  - Remarks ghi khoá truy vết: `Rule: <mã> | Nguồn: <mục tài liệu> | Màn: <mã màn> | API: <METHOD /path> | Field: <field> | TD: TD-xx | Mockup: ...`. Bắt buộc có `Rule`, `Nguồn`, và `Màn` hoặc `API`. `Field` / `TD` khi có. Thiếu khoá thì `app-impact` sẽ bỏ sót TC khi có CR hoặc bug. Lệch tài liệu và mockup thì ghi `[Tài liệu ≠ Mockup] ... → xác nhận <specOwner>`.
   - Để trống `Actual Result`, `Status`, `Date Tested`, `Tested By`.
 - Ghi file CSV bằng script Node (dùng `toCsv` trong `${CLAUDE_PLUGIN_ROOT}/scripts/lib.mjs`) thay vì gõ tay, để đảm bảo đúng ngoặc kép và BOM.
 
@@ -51,10 +51,14 @@ S="${CLAUDE_PLUGIN_ROOT}/scripts"; T="<docs.repo>/<docs.testing>"
 node "$S/tc_csv.mjs" check "$T/TESTCASE/<M>_TestCase.csv" --template "$T/RULES/<template>.csv" --rules R01,R02,...   # mã rule ở Phần A
 node "$S/tc_csv.mjs" trace "$T/TESTCASE/<M>_TestCase.csv"    # → Phần D
 node "$S/tc_csv.mjs" stats "$T/TESTCASE/<M>_TestCase.csv"    # → Phần E
+node "$S/tc_csv.mjs" rtm   "$T"/TESTCASE/*_TestCase.csv --rules R01,R02,... --out "$T/TESTCASE/RTM.csv"   # → RTM + % coverage
 ```
-Có FAIL thì sửa rồi chạy lại. Sau đó trả lời 5 câu trong checklist của rule ngay trong TestDesign.md, và tự kiểm thêm: mỗi màn có dữ liệu cá nhân / màn hoàn tất trong phạm vi đã có ít nhất 1 TC đổi vai giữa luồng chưa.
+Có FAIL hoặc WARN thiếu `Màn:/API:` thì sửa rồi chạy lại. Sau đó trả lời 6 câu trong checklist của rule ngay trong TestDesign.md, và tự kiểm thêm: mỗi màn có dữ liệu cá nhân / màn hoàn tất trong phạm vi đã có ít nhất 1 TC đổi vai giữa luồng chưa.
 
-## 5. Đưa lên TestRail (chỉ khi người dùng yêu cầu)
+## 5. Review độc lập (bắt buộc trước khi import)
+Gọi `app-testcase-review`. Skill đó giao review cho một subagent mới, chỉ đưa tài liệu gốc + CSV, không đưa lập luận lúc viết. Kết quả nằm ở `TESTCASE/<M>_Review_<YYYYMMDD>.md`. Sửa theo finding rồi review vòng 2 đến khi kết luận **ĐẠT** (không còn finding Cao mở).
+
+## 6. Đưa lên TestRail (chỉ khi người dùng yêu cầu và Review đã ĐẠT)
 ```bash
 node "$S/testrail.mjs" sections                       # chọn section theo module/màn hình (vd "M2-A01 - ...")
 node "$S/testrail.mjs" import-csv --file <csv> --section <id>          # dry-run: thêm / bỏ qua
@@ -62,6 +66,10 @@ node "$S/testrail.mjs" import-csv --file <csv> --section <id> --apply  # sau khi
 node "$S/testrail.mjs" add-run --name "<testrail.runNamePrefix><chức năng>" --csv <csv> [--section <id cha>] --apply
 ```
 TC đã có trong section (trùng TC ID ở đầu title) sẽ được bỏ qua. Chỉ ghi đè khi người dùng yêu cầu, bằng `--update`. Báo lại ID và link của Test Run.
+Review còn CHƯA ĐẠT mà người dùng vẫn muốn import → làm theo mục *Cổng trước khi import TestRail* của `app-testcase-review` (ghi người quyết định vào file Review).
+
+## Khi tài liệu thay đổi sau này
+Không sửa TC trực tiếp. Dùng `app-impact` để xác định TC cần sửa / thêm / bỏ / chạy lại, rồi mới quay lại skill này.
 
 ## Báo cáo cho người dùng
-Đường dẫn 2 file, số rule / TC / ảnh dự kiến, % coverage, danh sách câu hỏi Qxx cần `specOwner` chốt, các điểm lệch tài liệu và mockup.
+Đường dẫn các file (TestDesign, CSV, RTM.csv, Review), số rule / TC / ảnh dự kiến, % coverage, kết luận review, danh sách câu hỏi Qxx cần `specOwner` chốt, các điểm lệch tài liệu và mockup.

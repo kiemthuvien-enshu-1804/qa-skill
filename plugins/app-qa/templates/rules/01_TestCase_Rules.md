@@ -64,13 +64,20 @@ P2: validation, nhánh phụ, xử lý lỗi.
 P3: hiển thị.
 
 # ĐỊNH DẠNG OUTPUT
-Phần A - Danh sách rule: | Mã rule | Mô tả | Nguồn | Kỹ thuật |
+Bảng thông tin ghi commit (hash + ngày) của từng file tài liệu nguồn — là mốc để so diff khi có change request.
+Phần A - Danh sách rule: | Mã rule | Mô tả | Nguồn (mục tài liệu) | Màn / API | Kỹ thuật |
 Phần B - Câu hỏi / điểm mơ hồ: | Mã | Câu hỏi | Ảnh hưởng tới rule |
 Phần C - Test case:
-Sinh test case theo template file: C:\Users\EVNU016\ENTOLY\docs\docs\07_Testing\RULES\CSV Import Template for Docs - Test Case Text - Blank Template.csv
+Sinh test case theo CSV template trong <docs.repo>/<docs.testing>/RULES/ (không có thì dùng template của plugin:
+templates/rules/CSV Import Template for Docs - Test Case Text - Blank Template.csv)
+Cột Remarks ghi khoá truy vết, ngăn bằng "|":
+  Rule: R03 | Nguồn: §3.2 | Màn: A01 | API: POST /orders | Field: email | TD: TD-02 | Mockup: ...
+  Bắt buộc: Rule, Nguồn, và Màn hoặc API. Field khi case xoay quanh field cụ thể; TD khi dùng dữ liệu chuẩn bị riêng;
+  Req khi dự án có mã requirement; CR: CH-xxx khi TC được thêm/sửa do change request.
 Phần D - Ma trận truy vết: | Mã rule | TC cover | (mọi rule phải có ≥1 TC; nếu không, giải thích lý do) |
 Phần E - Thống kê: tổng số TC, tổng số ảnh dự kiến, số case đã gộp/loại kèm lý do ngắn.
 Phần F - Đề xuất bổ sung (ngoài phạm vi, không bắt buộc chạy).
+Phần G - Lịch sử thay đổi: | Ngày | CR / Bug | Rule sửa/mới/bỏ | TC thêm | TC sửa | TC bỏ | File Impact | (xem 07_Impact_Rules)
 
 # CHECKLIST TỰ KIỂM TRA (bắt buộc trước khi xuất)
 1. Rule nào trong Phần A chưa có TC cover?
@@ -78,6 +85,8 @@ Phần F - Đề xuất bổ sung (ngoài phạm vi, không bắt buộc chạy)
 3. Có case nào trùng với COMMON hoặc chức năng khác (D1–D3)?
 4. Có thể giảm số ảnh thêm mà không mất rule nào không?
 5. Có case nào dựa trên suy đoán ngoài tài liệu không?
+6. TC nào thiếu khoá truy vết (Rule / Nguồn / Màn hoặc API)?
+Tự kiểm xong vẫn phải qua review độc lập (06_TestCase_Review_Rules) trước khi import TestRail.
 
 # YÊU CẦU COVERAGE
 Sau khi tạo test case:
