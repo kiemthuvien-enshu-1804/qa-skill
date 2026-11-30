@@ -58,24 +58,47 @@ D3. Hai case có cùng (tiền điều kiện + nhánh logic + kết quả mong 
 - Mỗi case tối đa 6 bước. Kết quả mong đợi phải quan sát được và ghi cụ thể
   (nội dung message, giá trị hiển thị), không viết chung chung kiểu "hệ thống xử lý đúng".
 
-# PRIORITY
-P1: luồng chính, tiền/số liệu, phân quyền, mất dữ liệu.
-P2: validation, nhánh phụ, xử lý lỗi.
-P3: hiển thị.
+# ĐÁNH GIÁ RỦI RO (TRỌNG SỐ) VÀ PRIORITY
+Mỗi rule ở Phần A được chấm 2 trục, mỗi trục 1–3; Điểm rủi ro = I × L (1–9).
+Impact (I) — hậu quả nếu rule sai:
+  3: tiền / số liệu, mất hoặc hỏng dữ liệu, phân quyền / lộ dữ liệu người khác, chặn luồng chính, pháp lý / hợp đồng
+  2: chức năng phụ sai hoặc luồng chính sai nhưng có workaround; validation / xử lý lỗi sai làm lưu dữ liệu rác
+  1: hiển thị, câu chữ, không ảnh hưởng dữ liệu hay thao tác
+Likelihood (L) — khả năng rule bị lỗi hoặc bị gặp:
+  3: logic phức tạp (nhiều điều kiện / trạng thái / công thức), mới làm hoặc vừa đổi (CR), tích hợp hệ thống ngoài,
+     khu vực từng có nhiều bug, hoặc người dùng thao tác rất thường xuyên
+  2: logic vừa phải, dùng thường xuyên
+  1: đơn giản, ít dùng, đã ổn định qua nhiều đợt test
+Không đủ căn cứ để chấm L → lấy L=2 và ghi giả định ở Phần A.
+
+Bảng ra priority (cố định, không chấm theo cảm nhận):
+| I \ L | L=1 | L=2 | L=3 |
+| I=3   | P1  | P1  | P1  |
+| I=2   | P2  | P2  | P1  |
+| I=1   | P3  | P3  | P2  |
+Priority của TC = priority cao nhất trong các rule mà TC đó phát hiện được lỗi (rule chỉ đi qua ở bước chuẩn bị không tính).
+Remarks ghi `Risk: I<x>L<y>` theo rule có điểm cao nhất của TC. Lệch bảng (vd hạ P1 xuống P2) phải ghi lý do: `Pri: <lý do>`.
+Ý nghĩa: P1 = phải chạy ở mọi đợt và mọi lần hồi quy; P2 = chạy đủ ở đợt chính, hồi quy theo ảnh hưởng; P3 = chạy khi còn thời gian.
+
+# SMOKE VÀ THỨ TỰ CHẠY
+- Smoke: các TC P1 đi luồng chính end-to-end (happy path) của chức năng, đủ để biết build có test được hay không.
+  Mỗi chức năng tối đa ~10% số TC (ít nhất 1). Remarks ghi thêm `| Smoke`.
+- Thứ tự chạy: Smoke → P1 (điểm rủi ro giảm dần) → P2 (điểm giảm dần) → P3. Smoke FAIL → dừng, báo build không test được.
+- Thiếu thời gian: giữ toàn bộ Smoke + P1, cắt P2 từ điểm thấp lên, bỏ P3; ghi danh sách TC không chạy và lý do vào báo cáo.
 
 # ĐỊNH DẠNG OUTPUT
 Bảng thông tin ghi commit (hash + ngày) của từng file tài liệu nguồn — là mốc để so diff khi có change request.
-Phần A - Danh sách rule: | Mã rule | Mô tả | Nguồn (mục tài liệu) | Màn / API | Kỹ thuật |
+Phần A - Danh sách rule: | Mã rule | Mô tả | Nguồn (mục tài liệu) | Màn / API | I | L | Điểm | Priority | Căn cứ chấm | Kỹ thuật |
 Phần B - Câu hỏi / điểm mơ hồ: | Mã | Câu hỏi | Ảnh hưởng tới rule |
 Phần C - Test case:
 Sinh test case theo CSV template trong <docs.repo>/<docs.testing>/RULES/ (không có thì dùng template của plugin:
 templates/rules/CSV Import Template for Docs - Test Case Text - Blank Template.csv)
 Cột Remarks ghi khoá truy vết, ngăn bằng "|":
-  Rule: R03 | Nguồn: §3.2 | Màn: A01 | API: POST /orders | Field: email | TD: TD-02 | Mockup: ...
-  Bắt buộc: Rule, Nguồn, và Màn hoặc API. Field khi case xoay quanh field cụ thể; TD khi dùng dữ liệu chuẩn bị riêng;
+  Rule: R03 | Nguồn: §3.2 | Màn: A01 | API: POST /orders | Field: email | TD: TD-02 | Risk: I3L2 | Smoke | Mockup: ...
+  Bắt buộc: Rule, Nguồn, Risk, và Màn hoặc API. Field khi case xoay quanh field cụ thể; TD khi dùng dữ liệu chuẩn bị riêng;
   Req khi dự án có mã requirement; CR: CH-xxx khi TC được thêm/sửa do change request.
 Phần D - Ma trận truy vết: | Mã rule | TC cover | (mọi rule phải có ≥1 TC; nếu không, giải thích lý do) |
-Phần E - Thống kê: tổng số TC, tổng số ảnh dự kiến, số case đã gộp/loại kèm lý do ngắn.
+Phần E - Thống kê: tổng số TC, tổng số ảnh dự kiến, số TC theo P1/P2/P3 và số Smoke, số case đã gộp/loại kèm lý do ngắn.
 Phần F - Đề xuất bổ sung (ngoài phạm vi, không bắt buộc chạy).
 Phần G - Lịch sử thay đổi: | Ngày | CR / Bug | Rule sửa/mới/bỏ | TC thêm | TC sửa | TC bỏ | File Impact | (xem 07_Impact_Rules)
 
@@ -85,7 +108,8 @@ Phần G - Lịch sử thay đổi: | Ngày | CR / Bug | Rule sửa/mới/bỏ |
 3. Có case nào trùng với COMMON hoặc chức năng khác (D1–D3)?
 4. Có thể giảm số ảnh thêm mà không mất rule nào không?
 5. Có case nào dựa trên suy đoán ngoài tài liệu không?
-6. TC nào thiếu khoá truy vết (Rule / Nguồn / Màn hoặc API)?
+6. TC nào thiếu khoá truy vết (Rule / Nguồn / Risk / Màn hoặc API)?
+7. Priority của mọi TC khớp bảng I × L chưa (lệch thì có `Pri: <lý do>`)? Mỗi chức năng có Smoke chưa?
 Tự kiểm xong vẫn phải qua review độc lập (06_TestCase_Review_Rules) trước khi import TestRail.
 
 # YÊU CẦU COVERAGE

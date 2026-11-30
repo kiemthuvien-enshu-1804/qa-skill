@@ -9,10 +9,11 @@
 //   node tc_csv.mjs impact <a.csv> [b.csv ...] [--rule R03,R05] [--tc TC-01] [--screen A01] [--api "POST /orders"] [--field email]
 //                         [--td TD-02] [--source "3.2"] [--req REQ-01] [--cr CH-012] [--limit 5] [--json out.json]
 //                                                                                        → TC bị ảnh hưởng: L1 trực tiếp, L2 liên quan (hồi quy)
+//   node tc_csv.mjs plan  <a.csv> [b.csv ...] [--max 40]                                → thứ tự chạy Smoke → P1 → P2 → P3 (điểm rủi ro giảm dần); --max cắt giảm (giữ Smoke + P1)
 //
 // Khoá truy vết trong cột Remarks, ngăn bằng "|" (khoá nào không có thì bỏ qua):
-//   Rule: R03, AZ03 | Req: REQ-01 | Màn: A01 | API: POST /orders | Field: email, phone | TD: TD-02 | Nguồn: §3.2 | CR: CH-012 | Mockup: ...
-// --bugs: file JSON từ `backlog.mjs issues --type Bug --all --json <file>` (TC ID được tìm trong tiêu đề + mô tả bug).
+//   Rule: R03, AZ03 | Req: REQ-01 | Màn: A01 | API: POST /orders | Field: email, phone | TD: TD-02 | Nguồn: §3.2 | Risk: I3L2 | Smoke | Pri: <lý do lệch bảng> | CR: CH-012 | Mockup: ...
+// --bugs: file JSON từ `backlog.mjs issues --type Bug --all --json <file>` (TC ID và "Severity: S1..S4" được tìm trong tiêu đề + mô tả bug).
 // Exit 1 nếu check có lỗi.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -21,7 +22,7 @@ import { parseArgs, list, parseCsv, toCsv, die, readJson, writeJson } from './li
 const args = parseArgs();
 const [cmd, ...files] = args._;
 const file = files[0];
-if (!file || !fs.existsSync(file)) die('Usage: tc_csv.mjs check|list|trace|stats|rtm|impact <file.csv> [...]');
+if (!file || !fs.existsSync(file)) die('Usage: tc_csv.mjs check|list|trace|stats|rtm|impact|plan <file.csv> [...]');
 const raw = fs.readFileSync(file, 'utf8');
 const { head, rows } = parseCsv(raw);
 const DEFAULT_HEAD = ['Test Case ID', 'Test Case Name', 'Feature ID', 'Feature Name', 'Module', 'Priority', 'Pre-Condition', 'Steps', 'Expected Result', 'Actual Result', 'Status', 'Date Tested', 'Tested By', 'Remarks'];
@@ -48,8 +49,16 @@ function traceOf(r) {
   }
   t.rule = rulesOf(r);
   for (const k of TRACE_KEYS) t[k] = [...new Set(t[k])];
+  const rk = String(r.Remarks || '').match(/Risk\s*[:：]\s*I\s*([1-3])\s*[x×*]?\s*L\s*([1-3])/i);
+  t.risk = rk ? { i: +rk[1], l: +rk[2], score: rk[1] * rk[2] } : null;
+  t.smoke = /(^|\|)\s*Smoke\s*(\||$)/im.test(String(r.Remarks || ''));
+  t.priReason = /(^|\|)\s*Pri\s*[:：]/im.test(String(r.Remarks || ''));
   return t;
 }
+// Bảng I × L → priority (rule 01): I=3 → P1; I=2 → P1 khi L=3, còn lại P2; I=1 → P2 khi L=3, còn lại P3.
+const riskPri = ({ i, l }) => (i === 3 ? 'P1' : i === 2 ? (l === 3 ? 'P1' : 'P2') : l === 3 ? 'P2' : 'P3');
+const SEV_RE = /Severity\s*[:：]\s*(S[1-4])/i;
+const sevOf = (b) => (String(b.description || '').match(SEV_RE) || String(b.summary || '').match(SEV_RE) || [])[1]?.toUpperCase() || '';
 const loadRows = (fs_) => fs_.flatMap((f) => {
   if (!fs.existsSync(f)) die(`Không thấy file: ${f}`);
   return parseCsv(fs.readFileSync(f, 'utf8')).rows.map((r) => ({ ...r, _file: path.basename(f), _t: traceOf(r) }));
@@ -74,6 +83,36 @@ if (cmd === 'stats') {
   console.log('Priority:', JSON.stringify(by('Priority')));
   console.log('Module:', JSON.stringify(by('Module')));
   console.log(`Bước trung bình: ${(rows.reduce((a, r) => a + stepCount(r.Steps), 0) / (rows.length || 1)).toFixed(1)}`);
+  const ts = rows.map(traceOf);
+  const sc = ts.reduce((a, t) => ((a[t.risk ? t.risk.score : '-'] = (a[t.risk ? t.risk.score : '-'] || 0) + 1), a), {});
+  console.log(`Smoke: ${ts.filter((t) => t.smoke).length} · Điểm rủi ro (I×L → số TC): ${JSON.stringify(sc)}`);
+  process.exit(0);
+}
+
+// ---- Plan: thứ tự chạy Smoke → P1 → P2 → P3 (điểm rủi ro giảm dần), cắt giảm theo --max ----
+if (cmd === 'plan') {
+  const all = loadRows(files);
+  const key = (r) => [r._t.smoke ? 0 : 1, prioRank(r.Priority), -(r._t.risk?.score || 0)];
+  const cmp = (a, b) => { const x = key(a), y = key(b); for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] - y[i]; return byId(a['Test Case ID'], b['Test Case ID']); };
+  const ord = [...all].sort(cmp);
+  // Cắt giảm: luôn giữ Smoke + P1; phần còn lại lấy theo thứ tự tới khi đủ --max
+  const max = Number(args.max) || 0;
+  const must = ord.filter((r) => r._t.smoke || r.Priority === 'P1');
+  const rest = ord.filter((r) => !must.includes(r));
+  const keep = max ? [...must, ...rest.slice(0, Math.max(0, max - must.length))] : ord;
+  const cut = ord.filter((r) => !keep.includes(r));
+  console.log('| # | TC | Nhóm | Pri | Risk | Tên | File |\n| --- | --- | --- | --- | --- | --- | --- |');
+  keep.forEach((r, i) => console.log(`| ${i + 1} | ${r['Test Case ID']} | ${r._t.smoke ? 'Smoke' : r.Priority} | ${r.Priority} | ${r._t.risk ? `I${r._t.risk.i}L${r._t.risk.l}=${r._t.risk.score}` : '-'} | ${r['Test Case Name']} | ${r._file} |`));
+  if (max && must.length > max) console.log(`\nLưu ý: Smoke + P1 = ${must.length} TC > --max ${max}; không cắt P1 — cần thêm thời gian hoặc người dùng quyết.`);
+  if (cut.length) console.log(`\nKhông chạy (cắt giảm, ghi vào báo cáo): ${cut.map((r) => `${r['Test Case ID']}(${r.Priority})`).join(', ')}`);
+  const byMod = {};
+  for (const r of keep) (byMod[r.Module || r._file] ||= []).push(r['Test Case ID']);
+  console.log('\nChạy theo thứ tự (Smoke trước — Smoke FAIL thì dừng):');
+  const smoke = keep.filter((r) => r._t.smoke).map((r) => r['Test Case ID']);
+  if (smoke.length) console.log(`Smoke: --only ${smoke.join(',')}`);
+  for (const [m, ids] of Object.entries(byMod)) console.log(`${m}: --only ${ids.join(',')}`);
+  const noRisk = all.filter((r) => !r._t.risk).length;
+  if (noRisk) console.log(`\n${noRisk} TC chưa có "Risk: IxLy" — chỉ xếp theo Priority.`);
   process.exit(0);
 }
 
@@ -114,14 +153,15 @@ if (cmd === 'rtm') {
   const all = loadRows(files);
   const res = latestResults(args.results);
   const bugs = bugsByTc(args.bugs, all.map((r) => r['Test Case ID']).filter(Boolean));
-  const HEAD = ['Rule', 'Req', 'Nguồn', 'Màn', 'API', 'Field', 'TD', 'CR', 'Test Case ID', 'Test Case Name', 'Module', 'Priority', 'File', 'Kết quả gần nhất', 'Lần chạy', 'Bug', 'Bug mở'];
+  const HEAD = ['Rule', 'Req', 'Nguồn', 'Màn', 'API', 'Field', 'TD', 'CR', 'Test Case ID', 'Test Case Name', 'Module', 'Priority', 'Risk', 'Smoke', 'File', 'Kết quả gần nhất', 'Lần chạy', 'Bug', 'Bug mở'];
   const out = [];
   for (const r of all) {
     const t = r._t, id = r['Test Case ID'], lr = res.get(id), bs = bugs.get(id) || [];
     for (const rule of t.rule.length ? t.rule : ['(không rule)']) out.push({
       Rule: rule, Req: t.req.join(', '), 'Nguồn': t.source.join(' / '), 'Màn': t.screen.join(', '), API: t.api.join(', '), Field: t.field.join(', '), TD: t.td.join(', '), CR: t.cr.join(', '),
       'Test Case ID': id, 'Test Case Name': r['Test Case Name'], Module: r.Module, Priority: r.Priority, File: r._file,
-      'Kết quả gần nhất': lr?.status || 'Chưa chạy', 'Lần chạy': lr?.run || '', Bug: bs.map((b) => `${b.key} [${b.status}]`).join(', '), 'Bug mở': bs.filter(isOpenBug).map((b) => b.key).join(', '),
+      'Kết quả gần nhất': lr?.status || 'Chưa chạy', 'Lần chạy': lr?.run || '', Bug: bs.map((b) => `${b.key} [${b.status}${sevOf(b) ? ' ' + sevOf(b) : ''}]`).join(', '), 'Bug mở': bs.filter(isOpenBug).map((b) => b.key).join(', '),
+      Risk: t.risk ? `I${t.risk.i}L${t.risk.l}=${t.risk.score}` : '', Smoke: t.smoke ? 'Y' : '',
     });
   }
   out.sort((a, b) => byId(a.Rule, b.Rule) || byId(a['Test Case ID'], b['Test Case ID']));
@@ -151,6 +191,22 @@ if (cmd === 'rtm') {
   if (noRule.length) console.log(`TC không truy vết được (Remarks thiếu "Rule:"): ${noRule.join(', ')}`);
   const noScreen = all.filter((r) => r._t.rule.length && !r._t.screen.length && !r._t.api.length).length;
   if (noScreen) console.log(`${noScreen} TC chưa ghi "Màn:" hoặc "API:" — impact theo màn/API sẽ bỏ sót các TC này`);
+  // Tiêu chí release (rule 04): P1 đã chạy hết và PASS (FAIL phải có bug), không còn bug S1/S2 mở
+  if (args.results || args.bugs) {
+    const tcStat = new Map(out.map((o) => [o['Test Case ID'], o]));
+    const p1 = [...tcStat.values()].filter((o) => o.Priority === 'P1');
+    const p1NotRun = p1.filter((o) => o['Kết quả gần nhất'] === 'Chưa chạy').map((o) => o['Test Case ID']);
+    const p1FailNoBug = p1.filter((o) => ['FAIL', 'BLOCKED'].includes(o['Kết quả gần nhất']) && !o['Bug mở']).map((o) => o['Test Case ID']);
+    const openBugs = new Map();
+    for (const id of tcStat.keys()) for (const b of (bugs.get(id) || []).filter(isOpenBug)) openBugs.set(b.key, b);
+    const bySev = [...openBugs.values()].reduce((a, b) => ((a[sevOf(b) || 'chưa ghi'] = (a[sevOf(b) || 'chưa ghi'] || 0) + 1), a), {});
+    const p2 = [...tcStat.values()].filter((o) => o.Priority === 'P2');
+    const p2Run = p2.length ? (p2.filter((o) => o['Kết quả gần nhất'] !== 'Chưa chạy').length / p2.length) * 100 : 100;
+    const blocker = [...openBugs.values()].filter((b) => ['S1', 'S2'].includes(sevOf(b))).map((b) => `${b.key}(${sevOf(b)})`);
+    console.log(`\nBug mở theo severity: ${JSON.stringify(bySev)}`);
+    console.log(`Tiêu chí release: ${!p1NotRun.length && !p1FailNoBug.length && !blocker.length && p2Run >= 95 ? 'ĐẠT' : 'CHƯA ĐẠT'}` + ` · P2 đã chạy ${p2Run.toFixed(0)}%${p2Run < 95 ? ' (< 95%)' : ''}`
+      + `${p1NotRun.length ? ` · P1 chưa chạy: ${p1NotRun.join(', ')}` : ''}${p1FailNoBug.length ? ` · P1 FAIL/BLOCKED chưa có bug: ${p1FailNoBug.join(', ')}` : ''}${blocker.length ? ` · Bug S1/S2 mở: ${blocker.join(', ')}` : ''}`);
+  }
   if (args.out && args.out !== true) console.log(`→ ${args.out}`);
   process.exit(0);
 }
@@ -191,7 +247,7 @@ if (cmd === 'impact') {
     if (why.length) L2.set(r['Test Case ID'], { r, why });
   }
   const weight = (x) => (x.why.some((w) => w.startsWith('cùng rule')) ? 0 : x.why.some((w) => w.startsWith('cùng API')) ? 1 : 2);
-  const sortL = (m, w = () => 0) => [...m.values()].sort((a, b) => prioRank(a.r.Priority) - prioRank(b.r.Priority) || w(a) - w(b) || byId(a.r['Test Case ID'], b.r['Test Case ID']));
+  const sortL = (m, w = () => 0) => [...m.values()].sort((a, b) => prioRank(a.r.Priority) - prioRank(b.r.Priority) || w(a) - w(b) || (b.r._t.risk?.score || 0) - (a.r._t.risk?.score || 0) || byId(a.r['Test Case ID'], b.r['Test Case ID']));
   const l1 = sortL(L1), l2 = sortL(L2, weight);
   const row = (x) => `| ${x.r['Test Case ID']} | ${x.r.Priority} | ${x.r['Test Case Name']} | ${x.r._t.rule.join(', ')} | ${x.why.join('; ')} | ${x.r._file} |`;
   console.log(`## L1 — Ảnh hưởng trực tiếp (${l1.length}): xem lại nội dung TC + bắt buộc chạy lại`);
@@ -212,14 +268,14 @@ if (cmd === 'impact') {
   process.exit(0);
 }
 
-if (cmd !== 'check') die('Lệnh: check | list | trace | stats | rtm | impact');
+if (cmd !== 'check') die('Lệnh: check | list | trace | stats | rtm | impact | plan');
 const errs = [], warns = [];
 if (!raw.startsWith('﻿')) warns.push('File không có UTF-8 BOM — Excel/TestRail có thể đọc sai tiếng Việt/Nhật');
 let tplHead = DEFAULT_HEAD;
 if (args.template && fs.existsSync(args.template)) tplHead = parseCsv(fs.readFileSync(args.template, 'utf8')).head;
 if (head.join('|') !== tplHead.join('|')) errs.push(`Header khác template:\n  có:   ${head.join(', ')}\n  cần:  ${tplHead.join(', ')}`);
 const seen = new Map();
-let noScope = 0;
+let noScope = 0, noRisk = 0, smokeN = 0;
 for (const [i, r] of rows.entries()) {
   const id = r['Test Case ID'], at = `dòng ${i + 2} (${id || '?'})`;
   if (!id) errs.push(`${at}: thiếu Test Case ID`);
@@ -233,9 +289,18 @@ for (const [i, r] of rows.entries()) {
   if (!String(r['Expected Result'] || '').trim()) errs.push(`${at}: thiếu Expected Result`);
   if (/hệ thống xử lý đúng|hoạt động bình thường|hiển thị đúng\s*$/i.test(r['Expected Result'] || '')) warns.push(`${at}: Expected chung chung — ghi cụ thể message / giá trị`);
   if (!rulesOf(r).length && !/^COMMON/i.test(id)) warns.push(`${at}: Remarks chưa ghi "Rule: Rxx" — không truy vết được`);
-  else { const t = traceOf(r); if (!t.screen.length && !t.api.length) noScope++; }
+  else {
+    const t = traceOf(r);
+    if (!t.screen.length && !t.api.length) noScope++;
+    if (!t.risk) noRisk++;
+    else if (/^P[1-3]$/.test(r.Priority || '') && riskPri(t.risk) !== r.Priority && !t.priReason)
+      warns.push(`${at}: Risk I${t.risk.i}L${t.risk.l} → ${riskPri(t.risk)} theo bảng, đang ${r.Priority} — sửa hoặc ghi "Pri: <lý do>"`);
+    if (t.smoke) { smokeN++; if (r.Priority !== 'P1') warns.push(`${at}: Smoke phải là TC P1`); }
+  }
   for (const k of ['Actual Result', 'Status', 'Date Tested', 'Tested By']) if (String(r[k] || '').trim()) warns.push(`${at}: cột "${k}" nên để trống khi thiết kế (kết quả ghi ở TestRail)`);
 }
+if (noRisk) warns.push(`${noRisk} TC chưa ghi "Risk: IxLy" trong Remarks — không kiểm được priority theo bảng I × L, plan chỉ xếp theo Priority`);
+if (rows.length && !smokeN) warns.push('Chưa có TC nào đánh dấu "Smoke" (luồng chính P1 để chạy đầu tiên)');
 if (noScope) warns.push(`${noScope} TC chưa ghi "Màn:" hoặc "API:" trong Remarks — phân tích ảnh hưởng (impact) theo màn/API sẽ bỏ sót`);
 const want = list(args.rules);
 if (want.length) {

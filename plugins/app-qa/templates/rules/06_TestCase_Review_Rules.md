@@ -27,14 +27,15 @@ C3. Chạy lại được: Pre-Condition đủ (role, dữ liệu TD-xx, trạng
 C4. Xác định được lỗi: case negative chỉ 1 điều kiện sai chính (G2, trừ ngoại lệ hiển thị mọi lỗi);
     case flow (G5) khi fail vẫn chỉ ra được rule nào lỗi.
 C5. Tối ưu: còn cặp case gộp được (G1, G3, G4, G6) mà không mất khả năng xác định lỗi; case trùng (D1–D3, COMMON, SEC).
-C6. Priority đúng: P1 = luồng chính, tiền/số liệu, phân quyền, mất dữ liệu; P2 = validation, nhánh phụ, lỗi; P3 = hiển thị.
+C6. Rủi ro & priority: điểm I × L của từng rule có căn cứ (không chấm theo cảm nhận); priority TC khớp bảng I × L của rule 01
+    (lệch phải có `Pri: <lý do>` hợp lý); có Smoke cho luồng chính và Smoke đều là P1.
 C7. Không suy đoán: case ngoài tài liệu phải nằm ở Phần F, không ở bộ chính.
-C8. Truy vết: Remarks có `Rule:` + `Nguồn:` + `Màn:` hoặc `API:`; có `Field:` khi case xoay quanh field cụ thể;
+C8. Truy vết: Remarks có `Rule:` + `Nguồn:` + `Risk:` + `Màn:` hoặc `API:`; có `Field:` khi case xoay quanh field cụ thể;
     có `TD:` khi dùng dữ liệu chuẩn bị riêng. Thiếu → impact khi có CR/bug sẽ bỏ sót.
 C9. Dữ liệu: TD-xx dùng trong TC có trong mục 1 của TestDesign và chuẩn bị được (không dựa vào dữ liệu người khác đang dùng).
 
 # MỨC ĐỘ FINDING
-Cao  — thiếu rule / nhánh rủi ro cao chưa có TC; Expected sai so với tài liệu; priority P1 bị hạ;
+Cao  — thiếu rule / nhánh rủi ro cao chưa có TC; Expected sai so với tài liệu; rule I=3 bị chấm thấp hoặc TC P1 bị hạ;
        TC không thể chạy (thiếu tiền điều kiện quyết định). → CHẶN import TestRail.
 TB   — TC khó tái hiện, Expected chưa đủ cụ thể, gộp sai (che lỗi), trùng lặp tốn ảnh, thiếu khoá truy vết.
 Thấp — câu chữ, đặt tên, thứ tự, gợi ý tối ưu nhỏ.

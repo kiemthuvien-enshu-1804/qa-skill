@@ -17,7 +17,7 @@ description: Thiết kế test case webapp theo hướng rủi ro từ tài li�
 - **Role**: lấy từ tài liệu, đối chiếu thêm code BE nếu người dùng cho phép.
 
 ## 2. Thực hiện đúng 4 bước của rule
-Bước 1 trích rule và câu hỏi → Bước 2 chọn kỹ thuật → Bước 3 sinh TC, gộp và chống trùng → Bước 4 tự kiểm. Rule không có bước nào chưa cover thì giải thích lý do ở Phần D.
+Bước 1 trích rule và câu hỏi, **chấm rủi ro I × L cho từng rule** (mục ĐÁNH GIÁ RỦI RO của rule, ghi căn cứ chấm ở Phần A) → Bước 2 chọn kỹ thuật → Bước 3 sinh TC, gộp và chống trùng → Bước 4 tự kiểm. Rule không có bước nào chưa cover thì giải thích lý do ở Phần D.
 
 ### Bảo mật trong phạm vi chức năng
 Header, cookie, login/reset, CSRF là phần chung của cả webapp, đã nằm trong bộ common `TC-SEC-COMMON-xx` và bộ riêng `TC-SEC-xxx` của `app-security-testcase`. Bộ của chức năng **không test lại** các mục này (D1), chỉ ghi `Tham chiếu: TC-SEC-COMMON-xx` / `TC-SEC-xxx`. Chỉ thêm TC khi chức năng có thành phần riêng, và lấy cách test + mong đợi theo danh mục `05_Security_Checklist.md`:
@@ -41,7 +41,7 @@ Sau khi đổi, đi qua ít nhất một trong các đường quay lại: **`ret
 - `TESTCASE/<M>_<Ten-chuc-nang>_TestDesign.md` gồm: bảng thông tin (link CSV, rule áp dụng, tài liệu nguồn kèm version/ngày, ngày lập), **0. Phạm vi** (trong / ngoài phạm vi kèm lý do, các đầu vào theo rule), **1. Dữ liệu kiểm thử TD-xx**, Phần A (rule), B (câu hỏi), D (ma trận truy vết), E (thống kê), F (đề xuất bổ sung), G (lịch sử thay đổi, để trống ở lần đầu), RTM + % coverage + requirement chưa test được + rủi ro. Phần A có thêm cột Màn / API.
 - `TESTCASE/<M>_<Ten-chuc-nang>_TestCase.csv` (Phần C): header **y hệt** CSV template trong `RULES/`, mã hoá **UTF-8 có BOM**, xuống dòng trong ô bằng `\n` và đặt ô trong ngoặc kép.
   - Steps và Expected đánh số `1.` `2.` và tương ứng 1-1. Tối đa 6 bước.
-  - Remarks ghi khoá truy vết: `Rule: <mã> | Nguồn: <mục tài liệu> | Màn: <mã màn> | API: <METHOD /path> | Field: <field> | TD: TD-xx | Mockup: ...`. Bắt buộc có `Rule`, `Nguồn`, và `Màn` hoặc `API`. `Field` / `TD` khi có. Thiếu khoá thì `app-impact` sẽ bỏ sót TC khi có CR hoặc bug. Lệch tài liệu và mockup thì ghi `[Tài liệu ≠ Mockup] ... → xác nhận <specOwner>`.
+  - Remarks ghi khoá truy vết: `Rule: <mã> | Nguồn: <mục tài liệu> | Màn: <mã màn> | API: <METHOD /path> | Field: <field> | TD: TD-xx | Risk: I<x>L<y> | Mockup: ...`, TC luồng chính P1 thêm `| Smoke`. Bắt buộc có `Rule`, `Nguồn`, `Risk`, và `Màn` hoặc `API`. Priority lấy theo bảng I × L của rule (TC = rule có điểm cao nhất mà nó phát hiện lỗi); lệch bảng thì ghi `Pri: <lý do>`. `Field` / `TD` khi có. Thiếu khoá thì `app-impact` sẽ bỏ sót TC khi có CR hoặc bug. Lệch tài liệu và mockup thì ghi `[Tài liệu ≠ Mockup] ... → xác nhận <specOwner>`.
   - Để trống `Actual Result`, `Status`, `Date Tested`, `Tested By`.
 - Ghi file CSV bằng script Node (dùng `toCsv` trong `${CLAUDE_PLUGIN_ROOT}/scripts/lib.mjs`) thay vì gõ tay, để đảm bảo đúng ngoặc kép và BOM.
 
@@ -53,7 +53,7 @@ node "$S/tc_csv.mjs" trace "$T/TESTCASE/<M>_TestCase.csv"    # → Phần D
 node "$S/tc_csv.mjs" stats "$T/TESTCASE/<M>_TestCase.csv"    # → Phần E
 node "$S/tc_csv.mjs" rtm   "$T"/TESTCASE/*_TestCase.csv --rules R01,R02,... --out "$T/TESTCASE/RTM.csv"   # → RTM + % coverage
 ```
-Có FAIL hoặc WARN thiếu `Màn:/API:` thì sửa rồi chạy lại. Sau đó trả lời 6 câu trong checklist của rule ngay trong TestDesign.md, và tự kiểm thêm: mỗi màn có dữ liệu cá nhân / màn hoàn tất trong phạm vi đã có ít nhất 1 TC đổi vai giữa luồng chưa.
+Có FAIL hoặc WARN (thiếu `Màn:/API:`/`Risk:`, priority lệch bảng I × L, chưa có Smoke) thì sửa rồi chạy lại. `stats` cho số TC theo priority, Smoke, điểm rủi ro → Phần E. Sau đó trả lời 7 câu trong checklist của rule ngay trong TestDesign.md, và tự kiểm thêm: mỗi màn có dữ liệu cá nhân / màn hoàn tất trong phạm vi đã có ít nhất 1 TC đổi vai giữa luồng chưa.
 
 ## 5. Review độc lập (bắt buộc trước khi import)
 Gọi `app-testcase-review`. Skill đó giao review cho một subagent mới, chỉ đưa tài liệu gốc + CSV, không đưa lập luận lúc viết. Kết quả nằm ở `TESTCASE/<M>_Review_<YYYYMMDD>.md`. Sửa theo finding rồi review vòng 2 đến khi kết luận **ĐẠT** (không còn finding Cao mở).

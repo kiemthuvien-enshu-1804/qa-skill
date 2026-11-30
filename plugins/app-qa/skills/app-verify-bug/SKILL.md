@@ -12,7 +12,7 @@ S="${CLAUDE_PLUGIN_ROOT}/scripts"
 ```
 
 ## Giai đoạn 1: verify và tổng hợp (KHÔNG ghi gì lên Backlog hay TestRail)
-1. **Lọc bug** theo `backlog.verifyFilter`:
+1. **Lọc bug** theo `backlog.verifyFilter`, rồi **xếp thứ tự** ưu tiên fix Khẩn → Thấp, cùng mức thì S1 → S4 (đọc dòng `Severity:` / priority của issue). Bug thiếu severity thì chấm lại theo rule 03, đưa đề xuất vào Phần E:
    `node "$S/backlog.mjs" issues --type Bug --assignee me --status "In Progress,Resolved"` (thay theo config).
 2. Với mỗi bug: `node "$S/backlog.mjs" issue <KEY> --comments`, đọc bước tái hiện, TC liên quan và comment fix của dev (sửa gì, build/commit/PR nào).
    Dev ghi "không tái hiện được", "đúng spec" hoặc "không sửa", hoặc bug đã reopen từ lần thứ 3 trở lên → đưa vào **Phần E (cần quyết định)**, không verify.
@@ -33,7 +33,7 @@ S="${CLAUDE_PLUGIN_ROOT}/scripts"
    ```
 6. **Mở xem ảnh**, kết luận theo nguyên tắc 3: lỗi gốc còn → FAIL; lỗi gốc hết nhưng có lỗi khác → PASS bug gốc, kèm bug mới; không làm được → BLOCKED. Vẽ ảnh bằng chứng như mục *Ảnh bằng chứng* của `app-bug-backlog` (`annotate.mjs --spec`). Bug còn lỗi: `"status": "FAIL"`, tên `<KEY>_retest_<mô tả>_FAIL.png`. Đã hết lỗi: `"status": "PASS"` (khung xanh quanh chỗ đã đúng), tên `<KEY>_retest_<mô tả>_PASS.png`. Mở ảnh xem lại trước khi đưa vào nháp.
 7. Soạn **Phần A–E** theo rule vào `BUGREPORT/Verify_<YYYYMMDD>.md`, kèm nháp comment theo MẪU COMMENT của rule. **Rule comment:** không ghi ngày test/verify; FAIL chỉ liệt kê ý còn sai (giữ số (1), (2)… của bug gốc) + 「→ Nhờ @dev」, không nhắc ý đã OK / TC / bước tái hiện / build; chèn ảnh FAIL vẽ như lúc log bug vào comment bằng `{{img:<file>}}` và đính kèm bằng `--file` (chỉ khoanh các ý còn sai; không gửi ảnh gốc, không đính kèm ảnh PASS). Bug mới phát sinh thì soạn theo mẫu của `app-bug-backlog`, ghi "phát sinh khi verify <KEY>".
-8. **DỪNG**, chờ "Duyệt", "Duyệt trừ <KEY>" hoặc yêu cầu sửa. Chỉ bỏ qua bước chờ khi `review.verifyMode = "auto"` và bug là Minor/Trivial PASS.
+8. **DỪNG**, chờ "Duyệt", "Duyệt trừ <KEY>" hoặc yêu cầu sửa. Chỉ bỏ qua bước chờ khi `review.verifyMode = "auto"` và bug là S3 Minor / S4 Trivial PASS.
 
 ## Giai đoạn 2: cập nhật (chỉ phần đã duyệt)
 Ghi comment ra file `runs/retest_<YYYYMMDD>/<KEY>.md`, chạy dry-run trước rồi thêm `--apply`:
@@ -52,4 +52,5 @@ TestRail (đúng Test Run đã chỉ định):
 - Verify FAIL mà không có bug mới → **không** cập nhật TestRail.
 
 ## Output cuối
+Kèm **thống kê và tiêu chí release** theo mục cuối của rule 04: `node "$S/backlog.mjs" issues --type Bug --all --json runs/bugs.json` rồi `node "$S/tc_csv.mjs" rtm "$T"/TESTCASE/*_TestCase.csv --results runs --bugs runs/bugs.json` (dòng *Bug mở theo severity* và *Tiêu chí release*).
 Bảng `Bug | Trạng thái mới | Người xử lý | Comment | Ảnh | TestRail đã cập nhật | Lỗi`, thống kê Closed / Reopen / Blocked / Chưa deploy / bug mới. **Kiểm đồng bộ**: so trạng thái bug trên Backlog với test trên TestRail (`testrail.mjs tests --run <R>`), liệt kê chỗ không khớp (vd bug Closed nhưng TC còn Failed). Cuối cùng là danh sách việc người dùng phải làm tay.

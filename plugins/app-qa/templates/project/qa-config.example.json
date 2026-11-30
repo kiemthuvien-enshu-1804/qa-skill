@@ -51,6 +51,7 @@
     "assignees": { "FE": "<tên dev FE trên Backlog>", "BE": "<tên dev BE trên Backlog>" },
     "parentTasks": { "_note": "module → issue cha", "M2": 66 },
     "defaults": { "issueType": "Bug", "priority": "Normal" },
+    "priorityMap": { "_note": "Ưu tiên fix (rule 03) → tên priority trên Backlog (xem: backlog.mjs meta)", "Khẩn": "High", "Cao": "High", "TB": "Normal", "Thấp": "Low" },
     "verifyFilter": { "assignee": "me", "status": ["In Progress", "Resolved"], "type": "Bug" },
     "statusOnVerify": { "PASS": "Closed", "FAIL": "In Progress" },
     "commentLanguage": "vi"

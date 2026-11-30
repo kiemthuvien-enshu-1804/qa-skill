@@ -12,7 +12,7 @@
 //   node backlog.mjs update ENTORI_PJ-12 [--status Closed] [--assignee "Tên"] [--summary ".."] [--body-file c.md] [--file a.png] [--apply]
 //
 // drafts.json: [{ "ref":"N01", "action":"new"|"comment", "issueKey"?: "ENTORI_PJ-9", "summary", "description" (Markdown;
-//   chèn ảnh bằng {{img:TC-FAC-001_FAIL.png}}), "issueType":"Bug", "priority":"Normal", "assignee":"FE"|"BE"|"<tên>",
+//   chèn ảnh bằng {{img:TC-FAC-001_FAIL.png}}), "issueType":"Bug", "severity":"S2", "fixPriority":"Cao" (→ backlog.priorityMap) | "priority":"Normal", "assignee":"FE"|"BE"|"<tên>",
 //   "parent": 66 | "ENTORI_PJ-66", "category":[..], "milestone":[..], "attachments":["evidence/x.png"],
 //   "marks": ["bug/TC-FAC-001.mark.json"] }]   ← ảnh bằng chứng (annotate.mjs --spec). Script tự vẽ với mã bug thật
 //   (header.bug trống / "{{key}}" / = ref → mã issue) và ĐÍNH KÈM vào đúng issue/comment, không cần bước duyệt ảnh riêng.
@@ -210,7 +210,11 @@ const main = {
         console.log(`✓ ${d.ref} comment ${d.issueKey}`);
       } else {
         const type = pick(m.issueTypes, d.issueType || bl.defaults?.issueType || 'Bug', 'loại issue');
-        const prio = pick(m.priorities, d.priority || bl.defaults?.priority || 'Normal', 'ưu tiên');
+        // Ưu tiên fix (Khẩn/Cao/TB/Thấp, rule 03) → priority Backlog qua backlog.priorityMap; "priority" ghi thẳng thì được ưu tiên
+        const PMAP = { 'Khẩn': 'High', 'Cao': 'High', TB: 'Normal', 'Thấp': 'Low', ...(bl.priorityMap || {}) };
+        const prio = pick(m.priorities, d.priority || PMAP[d.fixPriority] || bl.defaults?.priority || 'Normal', 'ưu tiên');
+        if (!/Severity\s*[:：]\s*S[1-4]/i.test(d.description || '')) console.log(`  ! ${d.ref}: mô tả chưa có dòng "Severity: S1..S4" (mục Mức độ, rule 03)`);
+        if (!d.fixPriority && !d.priority) console.log(`  ! ${d.ref}: chưa có fixPriority (Khẩn/Cao/TB/Thấp) — dùng priority mặc định ${prio.name}`);
         const asg = await user(d.assignee);
         const parent = d.parent ?? bl.parentTasks?.[d.module];
         const cats = list(d.category).map((c) => pick(m.categories, c, 'category').id);

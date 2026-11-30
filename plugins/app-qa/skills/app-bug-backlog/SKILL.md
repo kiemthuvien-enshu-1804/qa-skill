@@ -20,17 +20,17 @@ S="${CLAUDE_PLUGIN_ROOT}/scripts"; T="<docs.repo>/<docs.testing>"
    `node "$S/backlog.mjs" issues --type Bug --keyword "<màn hình hoặc message>"`, rồi `node "$S/backlog.mjs" issue <KEY> --comments` để đọc.
    Nghi trùng thì đề xuất `action: comment` vào issue cũ. Nội dung comment: **không ghi ngày test**, chỉ ghi các ý còn fail (giữ số (1), (2)… của bug gốc), TC liên quan, môi trường nếu khác bug gốc; kèm ảnh bằng chứng vẽ y như khi log bug (mục *Ảnh bằng chứng*), chèn bằng `{{img:<file>}}`.
 5. **Soạn** `BUGREPORT/<M>_Bug_Drafts_<YYYYMMDD>.md` theo mẫu của rule. Mẫu tham khảo là các file đã có trong `BUGREPORT/`. Mỗi bug có:
-   `### Nxx · <Tiêu đề [Chức năng][Màn hình] Hiện tượng khi điều kiện>`, dòng `Hành động: new|comment <KEY> · Phụ trách: FE|BE`, và các mục Tiền điều kiện / Các bước tái hiện (URL rút gọn) / Kết quả thực tế / Kết quả mong đợi (ghi nguồn) / Evidence / Test case liên quan (`T<testId>: <TC> — <link test TestRail>`) / Ghi chú ("Nghi ngờ:", lệch spec thì ghi `【要確認・仕様差異】`).
+   `### Nxx · <Tiêu đề [Chức năng][Màn hình] Hiện tượng khi điều kiện>`, dòng `Hành động: new|comment <KEY> · Phụ trách: FE|BE`, và các mục Tiền điều kiện / Các bước tái hiện (URL rút gọn) / Kết quả thực tế / Kết quả mong đợi (ghi nguồn) / Evidence / **Mức độ** (`Severity: Sx <tên> · Ưu tiên fix: <mức> (<lý do điều chỉnh>) · Tần suất`, chấm theo mục SEVERITY VÀ ƯU TIÊN FIX của rule 03) / Test case liên quan (`T<testId>: <TC> (Px) — <link test TestRail>`) / Ghi chú ("Nghi ngờ:", lệch spec thì ghi `【要確認・仕様差異】`).
    Thiếu thông tin thì ghi `[CẦN BỔ SUNG]`.
 6. Đồng thời ghi `BUGREPORT/<M>_Bug_Drafts_<YYYYMMDD>.json` cho script. Đây là mảng các object:
-   `{ ref, action, issueKey?, module, summary, description (Markdown, ảnh chèn bằng {{img:<file>}}), assignee: "FE"|"BE", parent?, priority?, marks: [đường dẫn mark.json], attachments?: [file khác nếu cần, vd log] }`.
-   `assignee` FE/BE map qua `backlog.assignees`, `parent` mặc định lấy theo `backlog.parentTasks[module]`.
+   `{ ref, action, issueKey?, module, summary, description (Markdown, ảnh chèn bằng {{img:<file>}}), assignee: "FE"|"BE", parent?, severity: "S1".."S4", fixPriority: "Khẩn"|"Cao"|"TB"|"Thấp", priority? (ghi thẳng tên priority Backlog, chỉ khi cần ghi đè), marks: [đường dẫn mark.json], attachments?: [file khác nếu cần, vd log] }`.
+   `fixPriority` map sang priority Backlog qua `backlog.priorityMap`. `assignee` FE/BE map qua `backlog.assignees`, `parent` mặc định lấy theo `backlog.parentTasks[module]`.
 7. Chạy thử: `node "$S/backlog.mjs" create --from <drafts.json>` (dry-run), để kiểm loại issue, ưu tiên, người xử lý, parent, số ảnh, và vẽ bản xem trước của ảnh bằng chứng (bước 3 ở mục *Ảnh bằng chứng*).
-8. **DỪNG.** Gửi người dùng: đường dẫn file nháp, bảng tóm tắt `Nxx | tiêu đề | new/comment | FE/BE | TC`, danh sách ảnh bằng chứng đã vẽ (đường dẫn đầy đủ, để tham khảo), danh sách BLOCKED, danh sách `[ẢNH KHÔNG KHỚP]`. Chờ câu trả lời "Duyệt", "Duyệt trừ Nxx" hoặc yêu cầu sửa.
+8. **DỪNG.** Gửi người dùng: đường dẫn file nháp, bảng tóm tắt `Nxx | tiêu đề | Severity | Ưu tiên fix (lý do) | new/comment | FE/BE | TC (Px)` xếp theo ưu tiên fix Khẩn → Thấp, danh sách ảnh bằng chứng đã vẽ (đường dẫn đầy đủ, để tham khảo), danh sách BLOCKED, danh sách `[ẢNH KHÔNG KHỚP]`. Chờ câu trả lời "Duyệt", "Duyệt trừ Nxx" hoặc yêu cầu sửa.
 
 ### TC bảo mật (Module `SEC`, kết quả từ `sec_checks.mjs`)
 - **Một mã danh mục NG là một bug**, kể cả khi nhiều mã nằm chung một TC (actual liệt kê sẵn từng mã). Lỗi header áp dụng toàn site thì 1 bug cho mỗi header, không tách theo URL.
-- Bug ghi thêm: mức độ của danh mục (`05_Security_Checklist.md`), nguồn `UB#` / `ASVS`, biện pháp khắc phục lấy từ danh mục, env đã chạy. Không ghi token, cookie phiên hay mật khẩu vào bug; nếu có trong ảnh thì che đi.
+- Bug ghi thêm: mức độ của danh mục (`05_Security_Checklist.md`, quy ra severity: Cao = S1, Trung bình = S2, Thấp = S3), nguồn `UB#` / `ASVS`, biện pháp khắc phục lấy từ danh mục, env đã chạy. Không ghi token, cookie phiên hay mật khẩu vào bug; nếu có trong ảnh thì che đi.
 - Người xử lý: header, cookie, CSP thường thuộc phía cấu hình server/FE proxy; phân quyền, validation thuộc BE. Không rõ thì ghi `[CẦN BỔ SUNG]` để người dùng chọn.
 
 ## Ảnh bằng chứng (áp dụng cho mọi bug, kể cả khi rule dự án không ghi)

@@ -32,10 +32,16 @@ Với mỗi TC trong CSV, viết `tc(id, name, async (t) => {...}, { account })`
 - **TC bảo mật** (Module `SEC`, hoặc TC có mã danh mục `HDR/CK/AU/RS/RG/AZ/IN/UP/CS` trong Remarks): dùng `scripts/sec_checks.mjs` (xem bước 3.5 của `app-security-testcase`; bộ common thì chạy thẳng `scripts/sec_common.run.mjs`). Kiểm header/cookie/status bằng `sec.fetch` / `sec.probe`, kết thúc bằng `sec.report(...)` để ảnh evidence là bảng OK/NG. Tuân thủ "Phạm vi an toàn" của rule 05: chỉ chạy env thuộc `security.allowedEnvs`, brute force tối đa ngưỡng + 2 request, chỉ dùng payload dò.
 
 ## 3. Chạy
+Thứ tự chạy theo rule 02 mục 7: Smoke → P1 → P2 → P3, điểm rủi ro cao trước. Lấy thứ tự và các dòng `--only` bằng:
+```bash
+node "$S/tc_csv.mjs" plan "<docs.repo>/<docs.testing>/TESTCASE/<M>_TestCase.csv" [--max <số TC chạy được>]   # --max chỉ khi người dùng đồng ý cắt giảm
+```
 ```bash
 RUN=runs/$(date +%Y%m%d-%H%M)-<M>
-APPQA_ROOT="${CLAUDE_PLUGIN_ROOT}" node e2e/<M>.run.mjs --env test --out $RUN --build <build> [--only TC-1,TC-2] [--headed]
+APPQA_ROOT="${CLAUDE_PLUGIN_ROOT}" node e2e/<M>.run.mjs --env test --out $RUN --build <build> --only <Smoke>        # Smoke FAIL → dừng, báo người dùng
+APPQA_ROOT="${CLAUDE_PLUGIN_ROOT}" node e2e/<M>.run.mjs --env test --out $RUN --build <build> [--only <phần còn lại theo plan>] [--headed]
 ```
+Chạy nhiều lần vào cùng `$RUN` thì `results.json` được gộp theo TC ID. TC bị cắt giảm liệt kê trong báo cáo, không ghi TestRail.
 Runner đã thực hiện sẵn các quy tắc của rule: retry 1 lần khi có sự cố, **dừng sau 3 BLOCKED liên tiếp** (exit 2), FAIL thì vẫn chạy tiếp, ảnh không ghi đè (`_r2`). Kết quả nằm ở `$RUN/results.json`, `$RUN/report.md`, `$RUN/evidence/`.
 - Bị dừng vì BLOCKED thì báo người dùng nguyên nhân (môi trường, dữ liệu, login). Không tự sửa môi trường.
 - **Mở xem ảnh của mọi case FAIL / BLOCKED** (Read file png) để xác nhận ảnh thể hiện đúng hiện tượng. Thấy runner kết luận sai (selector sai chứ không phải bug) thì sửa file chạy và chạy lại case đó (ảnh `_r2`), không sửa kết quả bằng tay.

@@ -66,17 +66,48 @@ Theo đặc tả/test case.
 - Tên file: <bug/TC>_<mô tả ngắn>_FAIL.png (verify PASS: _PASS.png).
 - Vẽ xong tự mở ảnh xem lại (khung đúng chỗ, chữ không bị che/cắt, số khớp ghi chú), rồi đính kèm vào đúng bug tương ứng. Ảnh không cần duyệt riêng.
 
+## Mức độ
+Severity: S<n> <tên> · Ưu tiên fix: <Khẩn|Cao|TB|Thấp> (S<n><; +1 lý do><; -1 lý do>) · Tần suất: <x/y lần>
+(Dòng đầu tiên của mục này giữ đúng dạng "Severity: Sx" để script RTM đọc được. Cách chấm: mục SEVERITY VÀ ƯU TIÊN FIX.)
+
 ## Test case liên quan
-TC ID, kèm link/đường dẫn tài liệu đặc tả nếu có.
+TC ID (kèm Priority), kèm link/đường dẫn tài liệu đặc tả nếu có.
 
 ## Ghi chú
 Giả thuyết (ghi "Nghi ngờ:"), ảnh hưởng tới chức năng khác, workaround nếu có.
 Lỗi FE: gán cho qa-config.json backlog.assignees.FE
 Lỗi BE: gán cho qa-config.json backlog.assignees.BE
 
+# SEVERITY VÀ ƯU TIÊN FIX
+Severity = mức độ ảnh hưởng của lỗi (khách quan, QA chấm, không đổi theo lịch release).
+Ưu tiên fix = cần sửa gấp tới đâu (từ severity, điều chỉnh theo bối cảnh). Hai trục tách nhau, đều phải ghi.
+
+## Severity
+| Mức | Tiêu chí (chỉ cần khớp 1) | Ví dụ webapp |
+| S1 Critical | Mất / hỏng / sai dữ liệu đã lưu; sai tiền, số liệu tính toán; xem/sửa được dữ liệu người khác hoặc vượt quyền; crash / 500 / treo chặn luồng chính không có workaround; không đăng nhập được; bảo mật mức Cao (rule 05) | Tổng tiền đơn hàng sai; user A mở được hồ sơ user B; nút Lưu báo 500, dữ liệu mất |
+| S2 Major | Chức năng chính sai nhưng có workaround; chức năng phụ không dùng được; thiếu validation làm lưu dữ liệu sai định dạng; mail / thông báo không gửi; trạng thái chuyển sai; bảo mật mức Trung bình | Lọc danh sách bỏ sót bản ghi; mail xác nhận không gửi; cho phép lưu ngày kết thúc < ngày bắt đầu |
+| S3 Minor | Sai ở nhánh phụ / giá trị biên; message lỗi sai hoặc thiếu; hiển thị sai giá trị nhưng dữ liệu lưu đúng; thao tác gây nhầm nhưng vẫn hoàn thành được; bảo mật mức Thấp | Message bắt buộc hiển thị sai chữ; định dạng ngày hiển thị sai múi giờ ở màn xem |
+| S4 Trivial | Chính tả, căn lề, màu, khoảng cách, icon lệch mockup; không ảnh hưởng dữ liệu hay thao tác | Lệch padding 4px; sai màu nút so với mockup |
+Quy tắc thêm:
+- Lỗi nằm ở chính rule mà TC P1 kiểm → tối thiểu S2 (lỗi hiển thị phụ gặp trong TC P1 thì chấm theo bảng như thường).
+- Bug bảo mật: mức của danh mục 05 → Cao = S1, Trung bình = S2, Thấp = S3.
+- Phân vân giữa 2 mức → chọn mức cao hơn và ghi lý do; không đủ thông tin → ghi "[CẦN BỔ SUNG]" và chọn theo hiện tượng quan sát được.
+
+## Ưu tiên fix
+Mức gốc: S1 → Khẩn · S2 → Cao · S3 → TB · S4 → Thấp.
+Điều chỉnh tối đa 1 bậc, ghi rõ lý do trong dòng "Ưu tiên fix":
++1 khi có ít nhất 1: chặn test tiếp (gây BLOCKED cho TC khác) · nằm trên luồng Smoke · ảnh hưởng mọi user / màn dùng nhiều nhất ·
+   nằm trong phạm vi release / demo sắp tới.
+-1 khi có ít nhất 1 (và không có lý do +1): tái hiện hiếm (< 1/3 lần thử) và có workaround · chỉ role nội bộ ít dùng gặp ·
+   chức năng ngoài phạm vi release hiện tại.
+Giới hạn: S1 không thấp hơn Cao; S4 không cao hơn TB.
+Map sang trường priority của Backlog theo qa-config.json backlog.priorityMap (mặc định Khẩn/Cao → High, TB → Normal, Thấp → Low).
+Bảng tóm tắt bản nháp sắp xếp theo ưu tiên fix (Khẩn → Thấp), trong cùng mức theo severity.
+
 # GIAI ĐOẠN 2: TẠO ISSUE 
 Bước 1. Với mỗi bug đã duyệt: upload ảnh evidence → tạo issue với tiêu đề, nội dung,
-        loại issue, severity/priority, category, milestone, người xử lý theo cấu hình.
+        loại issue, priority (ưu tiên fix map theo backlog.priorityMap; severity nằm trong mục "Mức độ" của mô tả),
+        category, milestone, người xử lý theo cấu hình.
         Mỗi issue đều gán parent task tương ứng theo chức năng (qa-config.json backlog.parentTasks: module → issue cha)
 Bước 2. Hiển thị ảnh trong phần mô tả theo cú pháp ảnh đính kèm của công cụ backlog
         (nếu hỗ trợ), đồng thời giữ ảnh ở dạng file đính kèm.
