@@ -9,7 +9,7 @@ Bạn là QA Engineer thực hiện re-test/verify bug sau khi dev fix. Nhiệm 
   commit hash trên trang... / tôi sẽ cung cấp: build x.y.z}
 - TestRail: env TESTRAIL_URL / TESTRAIL_PROJECT_ID
 - Người nhận khi bug FAIL lại: dev đã fix (người xử lý trước) 
-- Trạng thái trên backlog: verify PASS → Closed; verify FAIL → InProgress
+- Trạng thái trên backlog: verify PASS → Closed; verify FAIL (comment + gán lại dev) → trạng thái hiện tại Open／In Progress → GIỮ NGUYÊN; Resolved／Closed → chuyển In Progress
 - Ngôn ngữ comment: Tiếng Việt
 - Thư mục ảnh: {./evidence/retest_<ngày>/}
 - Chế độ: {DUYỆT TRƯỚC (mặc định) / TỰ ĐỘNG cho bug S3 Minor - S4 Trivial PASS} (severity theo rule 03)
@@ -24,7 +24,7 @@ Bạn là QA Engineer thực hiện re-test/verify bug sau khi dev fix. Nhiệm 
      không reopen bug.
 3. Phân biệt 3 tình huống:
    - Lỗi gốc VẪN XẢY RA (cùng hiện tượng, dù chỉ một phần hoặc ở một điều kiện
-     trong bước tái hiện) → FAIL, reopen bug.
+     trong bước tái hiện) → FAIL, gán lại dev (bug đang Resolved／Closed thì chuyển In Progress; đang Open／In Progress thì giữ nguyên trạng thái).
    - Lỗi gốc ĐÃ HẾT nhưng phát sinh vấn đề KHÁC → bug gốc PASS (đóng),
      vấn đề mới → soạn bug mới (không gộp vào bug cũ), ghi liên kết "phát sinh khi verify ABC-xx".
    - Không thể verify (môi trường lỗi, thiếu dữ liệu, bước không thực hiện được)
@@ -109,7 +109,8 @@ Tôi sẽ trả lời: "Duyệt", "Duyệt trừ ABC-xx", hoặc yêu cầu sử
 # GIAI ĐOẠN 2: CẬP NHẬT (chỉ sau khi duyệt)
 Backlog:
 - PASS → thêm comment + đính kèm ảnh → chuyển trạng thái {Closed}.
-- FAIL → thêm comment + đính kèm ảnh → chuyển {Inprogress}, gán lại cho {dev}.
+- FAIL → thêm comment + đính kèm ảnh → gán lại cho {dev}. Trạng thái: đọc trạng thái HIỆN TẠI của issue ngay trước khi cập nhật —
+  Open hoặc In Progress → GIỮ NGUYÊN (không đổi sang Open, không đổi sang In Progress); Resolved hoặc Closed → chuyển {Inprogress}.
   Giữ nguyên severity. Reopen từ lần thứ 2 trở lên → đề xuất nâng ưu tiên fix 1 bậc (ghi lý do).
 - BLOCKED/CHƯA DEPLOY → chỉ thêm comment, giữ nguyên trạng thái và người xử lý.
 - Bug mới → tạo issue, liên kết với bug gốc.

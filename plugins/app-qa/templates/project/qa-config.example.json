@@ -53,7 +53,7 @@
     "defaults": { "issueType": "Bug", "priority": "Normal" },
     "priorityMap": { "_note": "Ưu tiên fix (rule 03) → tên priority trên Backlog (xem: backlog.mjs meta)", "Khẩn": "High", "Cao": "High", "TB": "Normal", "Thấp": "Low" },
     "verifyFilter": { "assignee": "me", "status": ["In Progress", "Resolved"], "type": "Bug" },
-    "statusOnVerify": { "PASS": "Closed", "FAIL": "In Progress" },
+    "statusOnVerify": { "PASS": "Closed", "FAIL": "In Progress", "_FAIL_note": "FAIL chỉ đổi trạng thái khi issue đang Resolved/Closed; đang Open/In Progress thì giữ nguyên" },
     "commentLanguage": "vi"
   },
 

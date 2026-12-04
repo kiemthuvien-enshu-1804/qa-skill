@@ -40,8 +40,11 @@ Ghi comment ra file `runs/retest_<YYYYMMDD>/<KEY>.md`, chạy dry-run trước r
 ```bash
 # PASS → Closed
 node "$S/backlog.mjs" update <KEY> --status "<statusOnVerify.PASS>" --body-file <KEY>.md --file <ảnh bằng chứng .png> --apply
-# FAIL → In Progress, gán lại cho dev đã fix (người xử lý trước, xem lịch sử comment)
+# FAIL → gán lại cho dev đã fix (người xử lý trước, xem lịch sử comment). Đọc trạng thái hiện tại ngay trước khi cập nhật:
+#   Resolved / Closed → chuyển In Progress:
 node "$S/backlog.mjs" update <KEY> --status "<statusOnVerify.FAIL>" --assignee "<dev>" --body-file <KEY>.md --file <ảnh bằng chứng .png> --apply
+#   Open / In Progress → GIỮ NGUYÊN trạng thái (không truyền --status):
+node "$S/backlog.mjs" update <KEY> --assignee "<dev>" --body-file <KEY>.md --file <ảnh bằng chứng .png> --apply
 # BLOCKED / CHƯA DEPLOY → chỉ comment, giữ trạng thái và người xử lý
 node "$S/backlog.mjs" comment <KEY> --body-file <KEY>.md --apply
 # Bug mới → app-bug-backlog (create), description ghi liên kết bug gốc
