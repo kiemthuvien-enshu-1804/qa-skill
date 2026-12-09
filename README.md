@@ -200,7 +200,7 @@ Khi plugin có bản mới, file mẫu trong thư mục QA cũ (`README.md`, `qa
 |---|---|
 | `app-qa` | điều phối toàn bộ, init/doctor thư mục QA webapp |
 | `app-testcase` | thiết kế test case từ đặc tả + mockup → TestDesign.md + TestCase.csv (khoá truy vết Rule/Nguồn/Màn/API/Field/TD trong Remarks) + RTM; chấm rủi ro I × L từng rule → priority P1/P2/P3 theo bảng cố định, đánh dấu Smoke; import TestRail |
-| `app-testcase-review` | review độc lập bộ TC (subagent mới, tự trích lại rule từ tài liệu gốc) theo checklist C1–C9 → `<M>_Review_<ngày>.md`, finding Cao chặn import TestRail |
+| `app-testcase-review` | review độc lập bộ TC (subagent mới, tự trích lại rule từ tài liệu gốc) theo checklist C1–C10 → `<M>_Review_<ngày>.md`, finding Cao chặn import TestRail |
 | `app-impact` | RTM đầy đủ (`tc_csv.mjs rtm`: rule ↔ nguồn ↔ màn/API ↔ TC ↔ kết quả chạy ↔ bug) + phân tích ảnh hưởng khi có CR / bug / Qxx (`tc_csv.mjs impact`: L1 trực tiếp, L2 hồi quy) → TC sửa/thêm/bỏ/chạy lại |
 | `app-security-testcase` | bảo mật theo danh mục `templates/rules/05_Security_Checklist.md` (rút từ báo cáo chẩn đoán UBsecure + OWASP ASVS): (1) **bộ common** 21 TC cố định (header, cookie, phiên, lộ file/debug/source map, token bị sửa…) `templates/security/SEC_Common_TestCase.csv`, chạy bằng `scripts/sec_common.run.mjs` chỉ với khối `security` trong config; (2) TC riêng của dự án (phân quyền/IDOR/tenant, phiên, API, logic nghiệp vụ, CMS, mật khẩu, reset, upload, input, CSRF, SSRF) → `SEC_Rieng_TestCase.csv`; đã đối chiếu đủ 137 case của `templates/security/WebApp_Security_Test_Cases.xlsx`, chạy bằng helper `scripts/sec_checks.mjs` |
 | `app-testdata` | script SQL/API tạo dữ liệu test (TD-xx) + cleanup |
