@@ -1,6 +1,6 @@
 ---
 name: app-bug-backlog
-description: Từ các test case FAIL (TestRail / results.json), soạn bản nháp bug theo chuẩn (một bug một vấn đề, gộp theo hiện tượng, tìm issue trùng, ảnh bằng chứng có khung đỏ đánh số + cột ghi chú) → DỪNG chờ duyệt → tạo issue hoặc comment vào issue cũ trên Backlog, gán người xử lý FE/BE và parent task.
+description: Từ các test case FAIL (TestRail / results.json), soạn bản nháp bug theo chuẩn (một bug một vấn đề, gộp theo hiện tượng, tìm issue trùng, ảnh bằng chứng có khung đỏ đánh số + ghi chú ngắn; bug song ngữ Việt (Nhật), tên màn + mã, thông tin QA tách cuối bug) → DỪNG chờ duyệt → tạo issue hoặc comment vào issue cũ trên Backlog, gán người xử lý FE/BE và parent task.
 ---
 
 # Log bug lên Backlog (rule 03)
@@ -20,7 +20,7 @@ S="${CLAUDE_PLUGIN_ROOT}/scripts"; T="<docs.repo>/<docs.testing>"
    `node "$S/backlog.mjs" issues --type Bug --keyword "<màn hình hoặc message>"`, rồi `node "$S/backlog.mjs" issue <KEY> --comments` để đọc.
    Nghi trùng thì đề xuất `action: comment` vào issue cũ. Nội dung comment: **không ghi ngày test**, chỉ ghi các ý còn fail (giữ số (1), (2)… của bug gốc), TC liên quan, môi trường nếu khác bug gốc; kèm ảnh bằng chứng vẽ y như khi log bug (mục *Ảnh bằng chứng*), chèn bằng `{{img:<file>}}`.
 5. **Soạn** `BUGREPORT/<M>_Bug_Drafts_<YYYYMMDD>.md` theo mẫu của rule. Mẫu tham khảo là các file đã có trong `BUGREPORT/`. Mỗi bug có:
-   `### Nxx · <Tiêu đề [Chức năng][Màn hình] Hiện tượng khi điều kiện>`, dòng `Hành động: new|comment <KEY> · Phụ trách: FE|BE`, và các mục Tiền điều kiện / Các bước tái hiện (URL rút gọn) / Kết quả thực tế / Kết quả mong đợi (ghi nguồn) / Evidence / **Mức độ** (`Severity: Sx <tên> · Ưu tiên fix: <mức> (<lý do điều chỉnh>) · Tần suất`, chấm theo mục SEVERITY VÀ ƯU TIÊN FIX của rule 03) / Test case liên quan (`T<testId>: <TC> (Px) — <link test TestRail>`) / Ghi chú ("Nghi ngờ:", lệch spec thì ghi `【要確認・仕様差異】`).
+   `### Nxx · <Tiêu đề [Chức năng] Tên màn (mã): khi … → hiện tượng>`, dòng `Hành động: new|comment <KEY> · Phụ trách: FE|BE`, và các mục theo MẪU BUG REPORT của rule 03: Tóm tắt (+ Bên sửa) / Cách tái hiện (Màn: tên tiếng Việt (mã), KHÔNG URL) / bảng Thực tế ↔ Mong đợi / Gợi ý cho dev (API, mã lỗi, "Nghi ngờ:") / Ảnh / `---` **Thông tin QA (dev không cần đọc)** (`Severity: Sx <tên> · Ưu tiên fix: <mức> (<lý do điều chỉnh>) · Tần suất`, chấm theo mục SEVERITY VÀ ƯU TIÊN FIX của rule 03; môi trường; tài khoản, dữ liệu; nguồn đặc tả; TC `T<testId>: <TC> (Px) — <link test TestRail>`; lệch spec thì ghi `【要確認・仕様差異】`). Field/nút ghi Tiếng Việt (日本語).
    Thiếu thông tin thì ghi `[CẦN BỔ SUNG]`.
 6. Đồng thời ghi `BUGREPORT/<M>_Bug_Drafts_<YYYYMMDD>.json` cho script. Đây là mảng các object:
    `{ ref, action, issueKey?, module, summary, description (Markdown, ảnh chèn bằng {{img:<file>}}), assignee: "FE"|"BE", parent?, severity: "S1".."S4", fixPriority: "Khẩn"|"Cao"|"TB"|"Thấp", priority? (ghi thẳng tên priority Backlog, chỉ khi cần ghi đè), marks: [đường dẫn mark.json], attachments?: [file khác nếu cần, vd log] }`.
@@ -35,8 +35,8 @@ S="${CLAUDE_PLUGIN_ROOT}/scripts"; T="<docs.repo>/<docs.testing>"
 
 ## Ảnh bằng chứng (áp dụng cho mọi bug, kể cả khi rule dự án không ghi)
 Ảnh gửi đi = ảnh gốc + khung đỏ đánh số quanh **từng** chỗ sai + cột trắng bên phải:
-- 3 dòng tiêu đề: `mã bug · môi trường · ngày` / `mã đặt chỗ hoặc mã item + tên` / `tài khoản · màn hình → thao tác`. Để `header.bug` là `"{{key}}"`: script tự điền mã issue thật khi tạo (bug mới), hoặc mã issue cũ (action comment).
-- Mỗi khung có ghi chú (1), (2)…: `title` đỏ đậm nói **cái gì sai**, rồi `lines` 2〜4 dòng tiếng Việt: *Hiện tại:* … (giữ nguyên chữ JA trên UI trong 「」) → *Đúng:* …, và `source` (mục spec / mockup / TC).
+- 1–2 dòng tiêu đề (`header`: `{ "title": "Ca 1 — <thao tác gây lỗi>", "screen": "<Tên màn (mã)>", "action": "<thao tác cuối>" }` hoặc mảng 1–2 dòng). KHÔNG ghi mã bug, môi trường, ngày, nguồn trong ảnh — các thông tin đó nằm ở mục Thông tin QA của bug.
+- Mỗi khung có ghi chú (1), (2)… (số khớp # trong bảng Thực tế ↔ Mong đợi): `title` đỏ đậm nói ngắn **cái gì sai**, rồi `lines` 1〜2 dòng `Đúng: …`. Field/nút ghi Tiếng Việt (日本語); không có dòng nguồn.
 - **Chỉ khoanh chỗ chắc chắn là bug.** Điểm còn chờ chốt (`【要確認・仕様差異】`, đang hỏi spec owner) thì bỏ ra, hoặc đặt `"pending": true` (khung cam nét đứt, ghi ĐANG CHỜ CHỐT).
 - Tên file `<bug/TC>_<mô tả ngắn>_FAIL.png`, lưu ở `$RUN/bug/`. Không ghi đè ảnh gốc trong `evidence/`.
 

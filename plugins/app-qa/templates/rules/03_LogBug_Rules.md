@@ -13,7 +13,7 @@ cho các test case FAIL, có đính kèm ảnh evidence.
    liệt kê tất cả TC liên quan. Nếu chỉ NGHI cùng nguyên nhân → tách riêng,
    ghi chú "có thể liên quan BUG-xx".
 4. Khách quan: mô tả hiện tượng quan sát được. Không đổ lỗi, không đoán nguyên nhân
-   như sự thật. Nếu có giả thuyết → ghi ở mục "Ghi chú" với chữ "Nghi ngờ:".
+   như sự thật. Nếu có giả thuyết → ghi ở mục "Gợi ý cho dev" với chữ "Nghi ngờ:".
 5. Chỉ dùng thông tin có trong báo cáo, test case, ảnh. Thiếu thông tin
    (version, dữ liệu test...) → ghi "[CẦN BỔ SUNG]", không tự bịa.
 6. Không log bug cho case BLOCKED. Liệt kê riêng để tôi xử lý.
@@ -28,55 +28,70 @@ Bước 4. Tìm trên backlog các issue đang mở có nội dung tương tự 
         đề xuất comment vào issue cũ thay vì tạo mới.
 Bước 5. Soạn bug theo MẪU BUG REPORT bên dưới.
 
+# CÁCH VIẾT CHO DEV DỄ ĐỌC (áp dụng cho mọi bug và comment)
+Mục tiêu: dev đọc phần trên đường kẻ trong ~30 giây là nắm được lỗi; thông tin chỉ tester cần thì dồn xuống mục "Thông tin QA" ở cuối.
+- Tên màn hình: luôn ghi **tên tiếng Việt + mã**, ví dụ "Trang xác nhận đặt chỗ (U-08)", "Chi tiết cơ sở (A-02) › tab Chi tiết (詳細)". KHÔNG ghi URL.
+  Tên màn lấy theo bảng tên màn của dự án (nếu có), dùng thống nhất giữa các bug.
+- Field, nút, tab, lựa chọn trên UI: ghi **Tiếng Việt (日本語)** — tiếng Việt để đọc nhanh, tiếng Nhật để dev tìm đúng chỗ trên màn.
+  Ví dụ: nút Tiến tới xác nhận (確認へ進む), câu hỏi Thiết bị (備品), lựa chọn Lối đi (通路側).
+- Câu thông báo / message dài: giữ nguyên tiếng Nhật trong 「」 + một câu dịch ngắn trong ngoặc.
+- Thực tế / Mong đợi viết dạng **bảng**, mỗi dòng 1 điểm, mỗi ô tối đa 1 câu. Không viết đoạn văn dài.
+- Mã lỗi API, status code, tên trường JSON, commit… chỉ ghi trong mục "Gợi ý cho dev", không trộn vào mô tả hiện tượng.
+- Mã tài liệu (doc §, YC-, ERR-, MSG-, EC-), TC ID, mức độ chi tiết, môi trường, tài khoản, dữ liệu test → chỉ ghi trong "Thông tin QA".
+
 # MẪU BUG REPORT
-Tiêu đề: [Chức năng][Màn hình] <Hiện tượng sai> khi <điều kiện>
-  - Ngắn gọn, nêu được "cái gì sai" và "khi nào".
-  - Ví dụ tốt: [Đăng nhập][Login] Không hiện message bắt buộc của mật khẩu khi để trống cả 2 field
-  - Ví dụ xấu: Lỗi đăng nhập / Validation không đúng
+Tiêu đề: [Chức năng] Tên màn tiếng Việt (mã): khi <điều kiện/thao tác> → <hiện tượng sai>
+  - Ngắn gọn (≤ ~100 ký tự), nêu được "khi nào" và "cái gì sai".
+  - Ví dụ tốt: [Đặt chỗ khách hàng] Trang xác nhận đặt chỗ (U-08): admin sửa câu hỏi bổ sung lúc khách đang đặt → khách bị kẹt, không đặt được nếu không tải lại trang
+  - Ví dụ xấu: Lỗi đặt chỗ / Validation không đúng / [U-08] 409 MSG-17-25
 
 Nội dung:
-## Tiền điều kiện
-Trạng thái cần có trước khi thao tác (đăng nhập role gì, dữ liệu gì đã tồn tại).
+## Tóm tắt
+1–2 câu: đang làm gì → bị gì → đúng ra phải thế nào.
+**Bên sửa:** FE / BE / FE + BE
 
-## Các bước tái hiện
-1. Đánh số, mỗi bước 1 thao tác, có dữ liệu cụ thể
-- step mở link thì thay bằng mở màn hình A, hoặc mở link A (để url dạng rút gọn, bỏ phần url chung đi)
-2. Người chưa từng thấy chức năng này đọc vẫn làm theo được.
+## Cách tái hiện
+Màn: <Tên màn (mã)> (nhiều màn thì nối bằng →; màn admin ghi cả tab, ví dụ Chi tiết cơ sở (A-02) › tab Chi tiết (詳細))
+1. Đánh số, mỗi bước 1 thao tác, có dữ liệu cụ thể (giá trị nhập, lựa chọn).
+2. Người chưa từng thấy chức năng này đọc vẫn làm theo được. Không ghi URL.
+Bug nhiều ca cùng bước: ghi bước chung 1 lần, phần khác nhau giữa các ca đưa vào cột của bảng bên dưới.
 
-## Kết quả thực tế
-Mô tả cụ thể điều quan sát được (nội dung message, giá trị hiển thị...).
-Ghi rõ điều khác biệt với kết quả mong đợi
+## Thực tế ↔ Mong đợi
+| # | Thực tế | Mong đợi |
+| --- | --- | --- |
+| 1 | <điều quan sát được> | <đúng phải thế nào> |
+- Số # khớp với số khung trong ảnh. Bug nhiều ca thì thêm cột "Ca / thao tác" (ví dụ cột "Admin đã sửa").
+- Mong đợi theo đặc tả/test case; nguồn ghi ở "Thông tin QA".
 
-## Kết quả mong đợi
-Theo đặc tả/test case. 
+## Gợi ý cho dev   (chỉ ghi khi có thông tin kỹ thuật quan sát được)
+- API / status code / mã lỗi đang trả, và điều nên trả; message đúng (tiếng Nhật + dịch).
+- Giả thuyết ghi rõ "Nghi ngờ:". Không kết luận nguyên nhân như sự thật.
 
-***Ghi nguồn: mục tài liệu hoặc TC ID.
+## Ảnh
+Ảnh đính kèm, hiển thị trong mô tả nếu công cụ hỗ trợ; bug nhiều ca thì ghi "Ca 1", "Ca 2"… trên mỗi ảnh.
 
-## Evidence
-Ảnh đính kèm: <tên file>, hiển thị trong mô tả nếu công cụ hỗ trợ.
-Ảnh bằng chứng KHÔNG gửi ảnh gốc. Ảnh luôn có:
-- Khung đỏ quanh từng chỗ sai trên màn hình, mỗi khung một số (1), (2), (3)…
-- Cột trắng bên phải. Trên cùng là 3 dòng tiêu đề:
-  1. mã bug · môi trường · ngày
-  2. mã đặt chỗ / mã item kèm tên
-  3. tài khoản · màn hình → thao tác
-- Mỗi khung có một ghi chú cùng số: tiêu đề đỏ đậm nói cái gì sai, rồi 2〜4 dòng tiếng Việt:
-  hiện đang thế nào (giữ nguyên chữ JA trên UI) → đúng phải thế nào, kèm nguồn tài liệu.
+---
+## Thông tin QA (dev không cần đọc)
+- **Mức độ:** Severity: S<n> <tên> · Ưu tiên fix: <Khẩn|Cao|TB|Thấp> (S<n><; +1 lý do><; -1 lý do>) · Tần suất: <x/y lần>
+  (Giữ đúng dạng "Severity: Sx" để script RTM đọc được. Cách chấm: mục SEVERITY VÀ ƯU TIÊN FIX.)
+- **Môi trường:** <local/test> — FE <commit>, BE <commit>, trình duyệt, locale
+- **Tài khoản, dữ liệu:** role/tài khoản, item (tên + mã), khung giờ, giá trị test
+- **Nguồn đặc tả:** mục tài liệu (doc §, YC-, ERR-, MSG-…), mockup, đường dẫn file tài liệu
+- **TC:** TC ID (kèm Priority) · **Yêu cầu gốc:** <issue yêu cầu nếu có>
+- **Ghi chú thêm:** ảnh hưởng tới chức năng khác, workaround, điểm lệch tài liệu, "có thể liên quan …"
+Lỗi FE: gán cho qa-config.json backlog.assignees.FE · Lỗi BE: gán cho qa-config.json backlog.assignees.BE
+
+## Ảnh bằng chứng (Evidence)
+KHÔNG gửi ảnh gốc. Ảnh luôn có:
+- Khung đỏ quanh từng chỗ sai trên màn hình, mỗi khung một số (1), (2), (3)… khớp với # trong bảng Thực tế ↔ Mong đợi.
+- Cột trắng bên phải. Trên cùng 1–2 dòng tiêu đề:
+  1. (đậm) ca / thao tác gây lỗi — ví dụ "Ca 1 — Admin thêm câu hỏi bắt buộc Thiết bị (備品)"
+  2. Tên màn (mã) → thao tác cuối — ví dụ "Trang nhập thông tin đặt chỗ (U-05) — sau khi khách bấm Đặt với nội dung này (この内容で予約する) ở Trang xác nhận đặt chỗ (U-08)"
+  KHÔNG ghi mã bug, môi trường, ngày, nguồn tài liệu trong ảnh (đã có ở "Thông tin QA").
+- Mỗi khung một ghi chú cùng số: tiêu đề đỏ đậm = cái gì sai (ngắn), rồi 1 dòng "Đúng: …". Field/nút ghi Tiếng Việt (日本語).
 - Chỉ khoanh chỗ chắc chắn là bug. Điểm còn chờ chốt thì bỏ ra, hoặc ghi rõ là đang chờ chốt.
 - Tên file: <bug/TC>_<mô tả ngắn>_FAIL.png (verify PASS: _PASS.png).
 - Vẽ xong tự mở ảnh xem lại (khung đúng chỗ, chữ không bị che/cắt, số khớp ghi chú), rồi đính kèm vào đúng bug tương ứng. Ảnh không cần duyệt riêng.
-
-## Mức độ
-Severity: S<n> <tên> · Ưu tiên fix: <Khẩn|Cao|TB|Thấp> (S<n><; +1 lý do><; -1 lý do>) · Tần suất: <x/y lần>
-(Dòng đầu tiên của mục này giữ đúng dạng "Severity: Sx" để script RTM đọc được. Cách chấm: mục SEVERITY VÀ ƯU TIÊN FIX.)
-
-## Test case liên quan
-TC ID (kèm Priority), kèm link/đường dẫn tài liệu đặc tả nếu có.
-
-## Ghi chú
-Giả thuyết (ghi "Nghi ngờ:"), ảnh hưởng tới chức năng khác, workaround nếu có.
-Lỗi FE: gán cho qa-config.json backlog.assignees.FE
-Lỗi BE: gán cho qa-config.json backlog.assignees.BE
 
 # SEVERITY VÀ ƯU TIÊN FIX
 Severity = mức độ ảnh hưởng của lỗi (khách quan, QA chấm, không đổi theo lịch release).
@@ -115,9 +130,9 @@ Bước 3. Nếu công cụ không cho phép upload ảnh → vẫn tạo issue,
         "[ẢNH CẦN ĐÍNH KÈM THỦ CÔNG: <tên file>]" trong mô tả, và đưa vào danh sách
         cuối để tôi đính kèm.
 Bước 4. Bug được duyệt dạng "comment vào issue cũ" → thêm comment, không tạo issue mới:
-        - Không ghi ngày test. Chỉ ghi các ý còn fail (giữ số (1), (2)… của bug gốc),
-          môi trường nếu khác bug gốc, TC liên quan.
-        - Đính kèm ảnh vẽ giống ảnh khi log bug (mục Evidence): khung đỏ đánh số quanh
-          từng ý còn fail + cột ghi chú; chèn ảnh vào comment. Không gửi ảnh gốc.
+        - Viết theo mẫu comment FAIL của rule 04 (song ngữ, tên màn + mã, không URL, không ghi ngày test).
+          Chỉ ghi các ý còn fail (giữ số (1), (2)… của bug gốc); môi trường nếu khác bug gốc, TC liên quan → mục Thông tin QA của comment.
+        - Đính kèm ảnh vẽ giống ảnh khi log bug (mục Ảnh bằng chứng): khung đỏ đánh số quanh
+          từng ý còn fail + ghi chú ngắn; chèn ảnh vào comment. Không gửi ảnh gốc.
 Bước 5. Lỗi khi tạo issue → không thử lại quá 1 lần, ghi vào báo cáo.
 

@@ -53,12 +53,15 @@ Bước 5. Kiểm tra hồi quy có giới hạn: chọn theo RTM (`tc_csv.mjs i
 Bước 6. Kết luận theo nguyên tắc 3 và soạn nháp comment theo MẪU COMMENT.
 
 # MẪU COMMENT
-Quy tắc chung cho mọi comment bug:
+Quy tắc chung cho mọi comment bug (cùng cách viết với rule 03, mục CÁCH VIẾT CHO DEV DỄ ĐỌC):
+- Màn hình ghi **tên tiếng Việt + mã**, ví dụ "Trang xác nhận đặt chỗ (U-08)". KHÔNG ghi URL.
+- Field, nút, tab, lựa chọn ghi **Tiếng Việt (日本語)**; message dài giữ nguyên tiếng Nhật trong 「」 + dịch ngắn trong ngoặc.
 - KHÔNG ghi ngày test/ngày verify trong nội dung comment (Backlog đã lưu thời điểm comment).
 - Chỉ ghi ý còn FAIL. Không liệt kê lại các ý đã đúng, không chép lại toàn bộ bug.
   Bug có nhiều ý (1), (2), (3)… thì chỉ nêu số + nội dung các ý còn lỗi, giữ đúng số của bug gốc.
-- Ảnh đính kèm vẽ giống ảnh khi log bug (rule 03, mục Evidence): khung đỏ đánh số quanh từng ý
-  còn lỗi + cột ghi chú bên phải (Hiện tại → Đúng, kèm nguồn). Không gửi ảnh gốc.
+- Mã lỗi API, status code, tên trường JSON… tách thành dòng "Dev:" riêng dưới ý tương ứng, không trộn vào câu mô tả hiện tượng.
+- Ảnh đính kèm vẽ giống ảnh khi log bug (rule 03, mục Ảnh bằng chứng): khung đỏ đánh số quanh từng ý
+  còn lỗi + ghi chú ngắn (cái gì sai → "Đúng: …"). Không gửi ảnh gốc.
   Chèn ảnh vào comment ({{img:<tên file>}}) và đính kèm file.
 
 ## Khi PASS
@@ -70,22 +73,23 @@ Hiện tượng không còn xảy ra.
 → Đóng bug.
 
 ## Khi FAIL
-Chỉ nêu các ý CÒN SAI. Mỗi ý 1 gạch đầu dòng (giữ số điểm gốc của bug nếu bug có nhiều điểm),
-ghi **vẫn sai**, kèm thực tế (giữ nguyên chữ JA trên UI) và giá trị đúng phải là gì.
+Chỉ nêu các ý CÒN SAI. Mỗi ý 1 gạch đầu dòng (giữ số điểm gốc của bug nếu bug có nhiều điểm):
+<Tên màn (mã)> › <field Tiếng Việt (日本語)>: **vẫn sai** — thực tế thế nào → đúng phải thế nào (mỗi vế 1 câu ngắn).
 KHÔNG ghi: các ý đã OK, ngày verify, môi trường/build, TC PASS/FAIL, bước tái hiện,
-danh sách evidence, tiêu đề 【Re-test】, dòng "Reopen".
+danh sách evidence, tiêu đề 【Re-test】, dòng "Reopen", URL.
 Ngoại lệ: chỉ ghi bước tái hiện / dữ liệu khi khác với lúc log bug.
-Chỉ đính kèm ảnh FAIL, vẽ như khi log bug (khung đỏ đánh số chỉ quanh các ý còn sai + cột ghi chú);
+Chỉ đính kèm ảnh FAIL, vẽ như khi log bug (khung đỏ đánh số chỉ quanh các ý còn sai + ghi chú ngắn);
 chèn vào comment bằng {{img:<KEY>_retest_<mô tả>_FAIL.png}}; không đính kèm ảnh PASS, không gửi ảnh gốc.
 
 Mẫu:
- - (3) Giờ 提出日時: **vẫn sai**. Popup của QA-S04 hiển thị 「提出日時: 2026/11/19 21:29」, trong khi thời điểm nộp thực tế là 2026/11/19 12:29 JST, tức vẫn lệch +9 giờ. API `GET /api/...` vẫn trả `submittedAt = "2026-11-19T12:29:18.833Z"`.
+ - (3) Popup chi tiết E-Sign (A-02) › Thời điểm nộp (提出日時): **vẫn sai** — hiển thị 「2026/11/19 21:29」, trong khi giờ nộp thực tế là 2026/11/19 12:29 (JST), vẫn lệch +9 giờ.
+   Dev: `GET /api/...` vẫn trả `submittedAt = "2026-11-19T12:29:18.833Z"`.
 
 {{img:<KEY>_retest_<mô tả>_FAIL.png}}
 
 → Nhờ @<dev> xem lại điểm (3). <nếu cần: có thể cần BE (<tên>) cùng xem ...>
 
-(Bug chỉ có 1 điểm thì bỏ số: " - <Màn hình/khu vực>: **vẫn sai**. <thực tế>, trong khi <đúng>.")
+(Bug chỉ có 1 điểm thì bỏ số: " - <Tên màn (mã)> › <field>: **vẫn sai** — <thực tế> → <đúng>.")
 Trạng thái / người xử lý (In Progress, gán lại dev) vẫn đổi theo Giai đoạn 2; nội dung comment chỉ theo mẫu này.
 
 ## Khi BLOCKED / CHƯA DEPLOY
@@ -98,8 +102,8 @@ Trạng thái / người xử lý (In Progress, gán lại dev) vẫn đổi the
 Phần A - Bảng tổng hợp:
 | Bug ID | Tiêu đề | Build đã verify | Kết luận (PASS/FAIL/BLOCKED/CHƯA DEPLOY) | Hành động đề xuất | TC liên quan + kết quả | Hồi quy + kết quả | Ảnh |
 Phần B - Nháp comment cho từng bug.
-Phần C - Bug mới phát sinh (soạn theo mẫu bug report chuẩn: tiêu đề, môi trường,
-         tiền điều kiện, bước, thực tế, mong đợi, tần suất, evidence, TC, severity).
+Phần C - Bug mới phát sinh (soạn theo MẪU BUG REPORT của rule 03: Tóm tắt, Cách tái hiện,
+         bảng Thực tế ↔ Mong đợi, Gợi ý cho dev, Ảnh, Thông tin QA).
 Phần D - Nháp cập nhật TestRail:
 | Case ID TestRail | TC ID | Kết quả | Defects | Comment ngắn | Ảnh đính kèm |
 Phần E - Cần tôi quyết định (dev phản hồi "đúng spec"/"không tái hiện", build không rõ,
