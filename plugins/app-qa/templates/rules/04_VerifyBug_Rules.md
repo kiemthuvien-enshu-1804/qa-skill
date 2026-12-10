@@ -60,6 +60,8 @@ Quy tắc chung cho mọi comment bug (cùng cách viết với rule 03, mục C
 - Chỉ ghi ý còn FAIL. Không liệt kê lại các ý đã đúng, không chép lại toàn bộ bug.
   Bug có nhiều ý (1), (2), (3)… thì chỉ nêu số + nội dung các ý còn lỗi, giữ đúng số của bug gốc.
 - Mã lỗi API, status code, tên trường JSON… tách thành dòng "Dev:" riêng dưới ý tương ứng, không trộn vào câu mô tả hiện tượng.
+  Ghi mã API trả về thật (lấy từ BE, ví dụ `409 BOOKING_QUESTIONS_CHANGED`), mã tài liệu (MSG-/ERR-) để trong ngoặc.
+- Mong đợi ghi theo spec (hành vi), không chỉ định cách sửa; TC/bước TC luôn kèm nửa dòng nói nó kiểm gì.
 - Ảnh đính kèm vẽ giống ảnh khi log bug (rule 03, mục Ảnh bằng chứng): khung đỏ đánh số quanh từng ý
   còn lỗi + ghi chú ngắn (cái gì sai → "Đúng: …"). Không gửi ảnh gốc.
   Chèn ảnh vào comment ({{img:<tên file>}}) và đính kèm file.

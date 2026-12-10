@@ -13,7 +13,7 @@ cho các test case FAIL, có đính kèm ảnh evidence.
    liệt kê tất cả TC liên quan. Nếu chỉ NGHI cùng nguyên nhân → tách riêng,
    ghi chú "có thể liên quan BUG-xx".
 4. Khách quan: mô tả hiện tượng quan sát được. Không đổ lỗi, không đoán nguyên nhân
-   như sự thật. Nếu có giả thuyết → ghi ở mục "Gợi ý cho dev" với chữ "Nghi ngờ:".
+   như sự thật. Nếu có giả thuyết → ghi ở mục "Spec yêu cầu ↔ API hiện tại" với chữ "Nghi ngờ:".
 5. Chỉ dùng thông tin có trong báo cáo, test case, ảnh. Thiếu thông tin
    (version, dữ liệu test...) → ghi "[CẦN BỔ SUNG]", không tự bịa.
 6. Không log bug cho case BLOCKED. Liệt kê riêng để tôi xử lý.
@@ -36,7 +36,12 @@ Mục tiêu: dev đọc phần trên đường kẻ trong ~30 giây là nắm đ
   Ví dụ: nút Tiến tới xác nhận (確認へ進む), câu hỏi Thiết bị (備品), lựa chọn Lối đi (通路側).
 - Câu thông báo / message dài: giữ nguyên tiếng Nhật trong 「」 + một câu dịch ngắn trong ngoặc.
 - Thực tế / Mong đợi viết dạng **bảng**, mỗi dòng 1 điểm, mỗi ô tối đa 1 câu. Không viết đoạn văn dài.
-- Mã lỗi API, status code, tên trường JSON, commit… chỉ ghi trong mục "Gợi ý cho dev", không trộn vào mô tả hiện tượng.
+- Mã lỗi API, status code, tên trường JSON, commit… chỉ ghi trong mục "Spec yêu cầu ↔ API hiện tại", không trộn vào mô tả hiện tượng.
+- Mã lỗi ghi đúng **mã API trả về thật** (`409 BOOKING_QUESTIONS_CHANGED`), lấy từ response của BE — BFF/FE đổi mã thì gọi thẳng BE để lấy, và ghi thêm mã FE nhận nếu khác.
+  Mã trong tài liệu (MSG-, ERR-, YC-…) chỉ để trong ngoặc cho tester theo dõi: `409 BOOKING_QUESTIONS_CHANGED (MSG-17-25)`.
+- QA mô tả **spec yêu cầu hành vi gì**, không chỉ cách sửa. Cách sửa (BE trả mã gì, FE bắt lỗi nào) để dev quyết định — dev có thể không làm được đúng một cách sửa cụ thể.
+- Điều spec yêu cầu chung cho nhiều ca (ví dụ "các câu trả lời khác giữ nguyên") phải ghi đủ ở **từng ca**, không để ngầm hiểu.
+- Mã TC, bước TC luôn kèm nửa dòng nói nó kiểm gì, ví dụ "TC-CFM-040 b5 (gửi khóa câu hỏi không tồn tại → 409 thay vì bỏ qua)" — để dev và AI không phải mở test case mới hiểu.
 - Mã tài liệu (doc §, YC-, ERR-, MSG-, EC-), TC ID, mức độ chi tiết, môi trường, tài khoản, dữ liệu test → chỉ ghi trong "Thông tin QA".
 
 # MẪU BUG REPORT
@@ -63,8 +68,12 @@ Bug nhiều ca cùng bước: ghi bước chung 1 lần, phần khác nhau giữ
 - Số # khớp với số khung trong ảnh. Bug nhiều ca thì thêm cột "Ca / thao tác" (ví dụ cột "Admin đã sửa").
 - Mong đợi theo đặc tả/test case; nguồn ghi ở "Thông tin QA".
 
-## Gợi ý cho dev   (chỉ ghi khi có thông tin kỹ thuật quan sát được)
-- API / status code / mã lỗi đang trả, và điều nên trả; message đúng (tiếng Nhật + dịch).
+## Spec yêu cầu ↔ API hiện tại   (khi có thông tin kỹ thuật quan sát được)
+| # | Spec yêu cầu (hành vi mong đợi) | API hiện tại |
+| --- | --- | --- |
+| 1 | <hệ thống phải làm gì, theo spec; nêu đủ cho từng ca> (MSG-xx) | <status + mã lỗi thật API trả, message> — <hệ quả quan sát được> |
+- Message đúng theo spec: tiếng Nhật + dịch ngắn, mã tài liệu trong ngoặc.
+- KHÔNG chỉ định cách sửa ("BE nên trả 409…", "FE nên bắt lỗi…"). Nếu cần, ghi một dòng: "Cách xử lý: dev quyết định."
 - Giả thuyết ghi rõ "Nghi ngờ:". Không kết luận nguyên nhân như sự thật.
 
 ## Ảnh
@@ -77,7 +86,7 @@ Bug nhiều ca cùng bước: ghi bước chung 1 lần, phần khác nhau giữ
 - **Môi trường:** <local/test> — FE <commit>, BE <commit>, trình duyệt, locale
 - **Tài khoản, dữ liệu:** role/tài khoản, item (tên + mã), khung giờ, giá trị test
 - **Nguồn đặc tả:** mục tài liệu (doc §, YC-, ERR-, MSG-…), mockup, đường dẫn file tài liệu
-- **TC:** TC ID (kèm Priority) · **Yêu cầu gốc:** <issue yêu cầu nếu có>
+- **TC:** TC ID (kèm Priority) + nửa dòng TC/bước đó kiểm gì · **Yêu cầu gốc:** <issue yêu cầu nếu có>
 - **Ghi chú thêm:** ảnh hưởng tới chức năng khác, workaround, điểm lệch tài liệu, "có thể liên quan …"
 Lỗi FE: gán cho qa-config.json backlog.assignees.FE · Lỗi BE: gán cho qa-config.json backlog.assignees.BE
 
