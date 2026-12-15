@@ -19,6 +19,15 @@
     "local": ["docs/02_mockups"]
   },
 
+  "code": {
+    "_note": "Tuỳ chọn, cho app-code-testcase: repo source của app (chỉ đọc). stack: laravel | vue | nuxt | fastapi | ... coverage: report có sẵn của dev (clover.xml / lcov.info / coverage-final.json), bỏ trống nếu không có",
+    "repos": [
+      { "name": "be", "path": "<C:/.../be>", "branch": "develop", "stack": "laravel" },
+      { "name": "fe", "path": "<C:/.../fe>", "branch": "develop", "stack": "nuxt" }
+    ],
+    "coverage": ""
+  },
+
   "envs": {
     "test": { "url": "<https://app-test.example.jp>", "build": { "_note": "cách lấy build: footer | api | manual", "type": "manual", "api": "/api/version" } },
     "local": { "url": "http://localhost:3001" }

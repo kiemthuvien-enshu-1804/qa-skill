@@ -1,6 +1,6 @@
 ---
 name: app-qa
-description: Điều phối QA webapp (tài liệu đặc tả trên git, mockup Claude Design, test case CSV → review → TestRail, RTM + phân tích ảnh hưởng khi có change request, bug → Backlog). Dùng khi được yêu cầu "QA/test chức năng X của webapp", "viết test case", "review test case", "RTM", "spec thay đổi", "chạy test run", "xuất test run ra PDF", "log bug", "verify bug", "tạo thư mục QA webapp", "doctor". Không dùng cho website Figma + CMS (đó là plugin web-qa).
+description: Điều phối QA webapp (tài liệu đặc tả trên git, mockup Claude Design, test case CSV → review → TestRail, RTM + phân tích ảnh hưởng khi có change request, bug → Backlog). Dùng khi được yêu cầu "QA/test chức năng X của webapp", "viết test case", "sinh test case từ code / diff / PR", "review test case", "RTM", "spec thay đổi", "chạy test run", "xuất test run ra PDF", "log bug", "verify bug", "tạo thư mục QA webapp", "doctor". Không dùng cho website Figma + CMS (đó là plugin web-qa).
 ---
 
 # App QA: điều phối
@@ -15,6 +15,7 @@ node "$S/doctor.mjs"            # chạy trước mỗi phiên, và khi người
 ## Vị trí các thành phần
 | Thứ | Ở đâu |
 |---|---|
+| Source code app (chỉ đọc) | `code.repos` (tuỳ chọn, cho `app-code-testcase`) |
 | Đặc tả | `docs.repo` (git, nhánh `docs.branch`), các thư mục `docs.specDirs` |
 | Mockup | `design.url` (Claude Design) và bản export `design.local` trong repo docs |
 | Rule QA | `<docs.repo>/<docs.testing>/RULES/0x_*.md` (**rule của dự án được ưu tiên**). Nếu không có thì dùng `${CLAUDE_PLUGIN_ROOT}/templates/rules/` |
@@ -25,6 +26,7 @@ node "$S/doctor.mjs"            # chạy trước mỗi phiên, và khi người
 ## Quy trình (mỗi bước là một skill)
 1. `app-testcase`: đặc tả + mockup → `TESTCASE/<M>_TestDesign.md` + `<M>_TestCase.csv` (có khoá truy vết trong Remarks) + `RTM.csv`
    → `app-testcase-review`: review độc lập → `<M>_Review_<YYYYMMDD>.md`, sửa đến khi **ĐẠT**
+   → `app-code-testcase` (khi có source code / diff / PR): đọc code tìm nhánh tài liệu không nhắc → `<M>_CodeBased_<YYYYMMDD>.md` + CSV nháp. Expected chỉ lấy từ tài liệu, thiếu thì Qxx. Review rồi gộp vào `<M>_TestCase.csv` khi người dùng duyệt
    → (khi người dùng đồng ý) import TestRail và tạo Test Run
 2. `app-testdata`: dữ liệu TD-xx → `TESTDATA/<M>/` (SQL/API, README, cleanup). **Không tự chạy** trên DB dùng chung
 3. `app-run-test`: chạy từng TC theo Test Run → 1 ảnh/TC → ghi kết quả TestRail (**khi người dùng đồng ý**). Xuất Test Run ra PDF có nhúng ảnh evidence: `testrail_export.mjs` (mục 5 của skill)

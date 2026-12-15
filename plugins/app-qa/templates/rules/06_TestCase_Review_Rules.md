@@ -44,6 +44,9 @@ C5. Tối ưu & mâu thuẫn: còn cặp case gộp được (G1, G3, G4, G6) m�
 C6. Rủi ro & priority: điểm I × L của từng rule có căn cứ (không chấm theo cảm nhận); priority TC khớp bảng I × L của rule 01
     (lệch phải có `Pri: <lý do>` hợp lý); có Smoke cho luồng chính và Smoke đều là P1.
 C7. Không suy đoán: case ngoài tài liệu phải nằm ở Phần F, không ở bộ chính.
+    TC sinh từ code (Remarks có `Code:` / `Gen: AI`, rule 08): Expected phải có câu tài liệu / Qxx đã chốt làm căn cứ.
+    Expected chỉ mô tả lại hành vi hiện tại của code (không có câu tài liệu nào nói vậy) → finding Cao.
+    TC còn `[CẦN XÁC NHẬN Qxx]` không được nằm trong bộ chính `<M>_TestCase.csv`.
 C8. Truy vết: Remarks có `Rule:` + `Nguồn:` + `Risk:` + `Màn:` hoặc `API:`; có `Field:` khi case xoay quanh field cụ thể;
     có `TD:` khi dùng dữ liệu chuẩn bị riêng. Thiếu → impact khi có CR/bug sẽ bỏ sót.
 C9. Dữ liệu: TD-xx dùng trong TC có trong mục 1 của TestDesign và chuẩn bị được (không dựa vào dữ liệu người khác đang dùng).

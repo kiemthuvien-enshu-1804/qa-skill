@@ -37,6 +37,11 @@ node "$S/tc_csv.mjs" rtm "$T"/TESTCASE/*_TestCase.csv --results runs --bugs runs
    node "$S/tc_csv.mjs" impact "$T"/TESTCASE/*_TestCase.csv --rule R03,R07 --source "3.2" --api "POST /orders" --field email --json runs/impact_<CR>.json
    ```
 
+### Đầu vào là thay đổi code (diff / PR)
+1. `git -C <repo app> diff <base>...<head> --stat` (hoặc `gh pr diff <số> --name-only`) → danh sách file đổi.
+2. `node "$S/tc_csv.mjs" impact "$T"/TESTCASE/*_TestCase.csv --code <file1>,<file2> [--api <API trong diff>] --limit <review.regressionLimit>`. Chỉ TC có `Code:` trong Remarks (sinh bởi `app-code-testcase`) khớp theo file; TC black-box khớp qua `--api` / `--screen`.
+3. Hàm bị sửa có nhánh mới / nhánh đổi điều kiện → `app-code-testcase` cho riêng các hàm đó (TC THÊM / SỬA).
+
 ### Đầu vào là bug
 1. `node "$S/backlog.mjs" issue <KEY> --comments`: TC liên quan + comment fix của dev (sửa màn / API / field nào).
 2. `node "$S/tc_csv.mjs" impact "$T"/TESTCASE/*_TestCase.csv --tc <TC liên quan> [--api <API dev sửa>] [--screen <màn dev sửa>] --limit <review.regressionLimit>`

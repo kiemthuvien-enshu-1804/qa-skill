@@ -53,7 +53,7 @@ else {
   if (!fs.existsSync(t)) fail(`docs.testing không tồn tại: ${t}`);
   else {
     const rules = fs.existsSync(path.join(t, 'RULES')) ? fs.readdirSync(path.join(t, 'RULES')) : [];
-    for (const [n, label] of [['01', 'Test case'], ['02', 'Run test'], ['03', 'Log bug'], ['04', 'Verify bug'], ['06', 'Review test case'], ['07', 'Truy vết / ảnh hưởng']]) {
+    for (const [n, label] of [['01', 'Test case'], ['02', 'Run test'], ['03', 'Log bug'], ['04', 'Verify bug'], ['06', 'Review test case'], ['07', 'Truy vết / ảnh hưởng'], ['08', 'Test case từ code']]) {
       const f = rules.find((x) => x.startsWith(n) && x.endsWith('.md'));
       f ? ok(`RULES ${label}: ${f}`) : warn(`RULES thiếu ${n}_* (${label}) — skill dùng rule mặc định của plugin (chạy init để chép sang)`);
     }
@@ -67,6 +67,11 @@ else {
   }
 }
 if (!cfg.design?.url || PH.test(cfg.design.url)) warn('design.url chưa điền (link Claude Design)');
+// code: tuỳ chọn, chỉ dùng cho app-code-testcase (đọc source để sinh TC grey-box)
+for (const r of cfg.code?.repos || []) {
+  if (!r.path || PH.test(r.path)) continue;
+  fs.existsSync(r.path) ? ok(`code.repos ${r.name || ''}: ${r.path}`) : warn(`code.repos ${r.name || ''}: không thấy ${r.path} (app-code-testcase sẽ hỏi đường dẫn)`);
+}
 for (const l of cfg.design?.local || []) if (d.repo && !fs.existsSync(path.join(d.repo, l))) warn(`design.local: không thấy ${l}`);
 
 // ---------- envs / accounts ----------
