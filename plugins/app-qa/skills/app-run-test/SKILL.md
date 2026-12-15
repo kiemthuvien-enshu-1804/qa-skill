@@ -1,6 +1,6 @@
 ---
 name: app-run-test
-description: Chạy test case webapp theo Test Run trên TestRail — viết file chạy Playwright từ TestCase.csv, thực hiện đúng từng bước, chụp 1 ảnh evidence/TC ({TC_ID}_{PASS|FAIL|BLOCKED}.png), retry/dừng theo rule, rồi (khi được duyệt) ghi kết quả + ảnh lên TestRail. Case không tự động được thì đánh MANUAL để kiểm bằng Claude in Chrome.
+description: Chạy test case webapp theo Test Run trên TestRail — viết file chạy Playwright từ TestCase.csv, thực hiện đúng từng bước, chụp 1 ảnh evidence/TC ({TC_ID}_{PASS|FAIL|BLOCKED}.png), retry/dừng theo rule, rồi (khi được duyệt) ghi kết quả + ảnh lên TestRail. Case không tự động được thì đánh MANUAL để kiểm bằng Claude in Chrome. Cũng dùng khi được yêu cầu "xuất/export test run (TestRail) ra PDF", "báo cáo kết quả test PDF".
 ---
 
 # Chạy test (rule 02)
@@ -53,6 +53,17 @@ node "$S/testrail.mjs" results --run <R> --from $RUN/results.json            # d
 node "$S/testrail.mjs" results --run <R> --from $RUN/results.json --apply    # PASS/FAIL/BLOCKED/NA + ảnh + comment
 ```
 Map trạng thái theo `testrail.statusIds` (Entoly: BLOCKED và NA đều là 「テスト不要・不可能」). MANUAL và NOT_RUN không được ghi.
+
+## 5. Xuất Test Run ra PDF (khi được yêu cầu "export / xuất run test ra PDF")
+Chỉ đọc TestRail, không cần duyệt. Mỗi run thành một PDF gồm: tổng quan (thanh tỷ lệ trạng thái), bảng danh sách test (trạng thái, người test, thời gian, defects), chi tiết từng test (Pre-Condition / Steps / Expected) và toàn bộ lịch sử kết quả (mới nhất trước). **Ảnh đính kèm được nhúng ngay dưới kết quả**, thu nhỏ còn tối đa 1400px ngang và nén JPEG.
+```bash
+node "$S/testrail_export.mjs" [--run <R>,<R>] [--open] [--out exports/testrail_<YYYYMMDD>] [--no-images] [--preview]
+```
+- Không có `--run` thì xuất mọi run của `testrail.projectId`. `--open` chỉ lấy run chưa đóng. `--run` nhận được cả run đã đóng hoặc run trong plan.
+- Ảnh được cache ở `<tmp>/app-qa-testrail-att`, nên chạy lại không phải tải lại.
+- Mỗi run in một dòng `OK|CHECK R<id> … att=<tổng> (img/khác/lỗi) embedded=<n> pages=<n>`. Nếu có ảnh tải lỗi, hoặc số ảnh nhúng khác số ảnh tải được, thì dòng đó là `CHECK` và script thoát với exit 3. Khi đó báo người dùng các file đính kèm bị lỗi, không tự bỏ qua.
+- **Kiểm tra trước khi báo xong:** chạy với `--preview`, rồi mở (Read) `<out>/_preview/R<id>_p1.png` (trang tổng quan) và `R<id>_img.png` (khối test có ảnh đầu tiên) của **từng run**. Phải thấy dấu tiếng Việt không bị tách, chữ Nhật hiển thị đủ, badge trạng thái có màu, ảnh nằm đúng dưới kết quả. Xem xong thì xoá `_preview/`.
+- Báo lại cho người dùng: thư mục output; bảng run × số test × số ảnh × số trang × dung lượng; các file đính kèm không phải ảnh (chỉ ghi tên); và các run không có file đính kèm.
 
 ## Báo cáo
 Bảng tổng `PASS / FAIL / BLOCKED / NA / MANUAL / NOT_RUN`, danh sách FAIL kèm thực tế ngắn gọn, link Test Run. Bước tiếp theo là `app-bug-backlog` cho các case FAIL.

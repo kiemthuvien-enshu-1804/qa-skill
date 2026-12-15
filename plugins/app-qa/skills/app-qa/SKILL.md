@@ -1,6 +1,6 @@
 ---
 name: app-qa
-description: Điều phối QA webapp (tài liệu đặc tả trên git, mockup Claude Design, test case CSV → review → TestRail, RTM + phân tích ảnh hưởng khi có change request, bug → Backlog). Dùng khi được yêu cầu "QA/test chức năng X của webapp", "viết test case", "review test case", "RTM", "spec thay đổi", "chạy test run", "log bug", "verify bug", "tạo thư mục QA webapp", "doctor". Không dùng cho website Figma + CMS (đó là plugin web-qa).
+description: Điều phối QA webapp (tài liệu đặc tả trên git, mockup Claude Design, test case CSV → review → TestRail, RTM + phân tích ảnh hưởng khi có change request, bug → Backlog). Dùng khi được yêu cầu "QA/test chức năng X của webapp", "viết test case", "review test case", "RTM", "spec thay đổi", "chạy test run", "xuất test run ra PDF", "log bug", "verify bug", "tạo thư mục QA webapp", "doctor". Không dùng cho website Figma + CMS (đó là plugin web-qa).
 ---
 
 # App QA: điều phối
@@ -27,7 +27,7 @@ node "$S/doctor.mjs"            # chạy trước mỗi phiên, và khi người
    → `app-testcase-review`: review độc lập → `<M>_Review_<YYYYMMDD>.md`, sửa đến khi **ĐẠT**
    → (khi người dùng đồng ý) import TestRail và tạo Test Run
 2. `app-testdata`: dữ liệu TD-xx → `TESTDATA/<M>/` (SQL/API, README, cleanup). **Không tự chạy** trên DB dùng chung
-3. `app-run-test`: chạy từng TC theo Test Run → 1 ảnh/TC → ghi kết quả TestRail (**khi người dùng đồng ý**)
+3. `app-run-test`: chạy từng TC theo Test Run → 1 ảnh/TC → ghi kết quả TestRail (**khi người dùng đồng ý**). Xuất Test Run ra PDF có nhúng ảnh evidence: `testrail_export.mjs` (mục 5 của skill)
 4. `app-bug-backlog`: TC FAIL → `BUGREPORT/<M>_Bug_Drafts_<YYYYMMDD>.md` → **DỪNG chờ duyệt** → tạo issue/comment Backlog
 5. `app-verify-bug`: bug dev đã fix → kiểm build → retest + TC liên quan + hồi quy → nháp → **DỪNG chờ duyệt** → Backlog + TestRail
 
