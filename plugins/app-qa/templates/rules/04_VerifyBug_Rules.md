@@ -104,8 +104,8 @@ Trạng thái / người xử lý (In Progress, gán lại dev) vẫn đổi the
 Phần A - Bảng tổng hợp:
 | Bug ID | Tiêu đề | Build đã verify | Kết luận (PASS/FAIL/BLOCKED/CHƯA DEPLOY) | Hành động đề xuất | TC liên quan + kết quả | Hồi quy + kết quả | Ảnh |
 Phần B - Nháp comment cho từng bug.
-Phần C - Bug mới phát sinh (soạn theo MẪU BUG REPORT của rule 03: Tóm tắt, Cách tái hiện,
-         bảng Thực tế ↔ Mong đợi, Gợi ý cho dev, Ảnh, Thông tin QA).
+Phần C - Bug mới phát sinh (soạn theo MẪU BUG REPORT của rule 03: Cách tái hiện,
+         bảng Thực tế ↔ Mong đợi, Ảnh, Thông tin QA).
 Phần D - Nháp cập nhật TestRail:
 | Case ID TestRail | TC ID | Kết quả | Defects | Comment ngắn | Ảnh đính kèm |
 Phần E - Cần tôi quyết định (dev phản hồi "đúng spec"/"không tái hiện", build không rõ,

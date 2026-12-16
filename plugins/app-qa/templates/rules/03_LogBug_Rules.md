@@ -13,7 +13,7 @@ cho các test case FAIL, có đính kèm ảnh evidence.
    liệt kê tất cả TC liên quan. Nếu chỉ NGHI cùng nguyên nhân → tách riêng,
    ghi chú "có thể liên quan BUG-xx".
 4. Khách quan: mô tả hiện tượng quan sát được. Không đổ lỗi, không đoán nguyên nhân
-   như sự thật. Nếu có giả thuyết → ghi ở mục "Spec yêu cầu ↔ API hiện tại" với chữ "Nghi ngờ:".
+   như sự thật. Nếu có giả thuyết → ghi ở "Thông tin QA" › Ghi chú thêm, với chữ "Nghi ngờ:".
 5. Chỉ dùng thông tin có trong báo cáo, test case, ảnh. Thiếu thông tin
    (version, dữ liệu test...) → ghi "[CẦN BỔ SUNG]", không tự bịa.
 6. Không log bug cho case BLOCKED. Liệt kê riêng để tôi xử lý.
@@ -36,7 +36,7 @@ Mục tiêu: dev đọc phần trên đường kẻ trong ~30 giây là nắm đ
   Ví dụ: nút Tiến tới xác nhận (確認へ進む), câu hỏi Thiết bị (備品), lựa chọn Lối đi (通路側).
 - Câu thông báo / message dài: giữ nguyên tiếng Nhật trong 「」 + một câu dịch ngắn trong ngoặc.
 - Thực tế / Mong đợi viết dạng **bảng**, mỗi dòng 1 điểm, mỗi ô tối đa 1 câu. Không viết đoạn văn dài.
-- Mã lỗi API, status code, tên trường JSON, commit… chỉ ghi trong mục "Spec yêu cầu ↔ API hiện tại", không trộn vào mô tả hiện tượng.
+- Mã lỗi API, status code, tên trường JSON, commit… chỉ ghi trong "Thông tin QA" (dòng API quan sát được), không trộn vào mô tả hiện tượng.
 - Mã lỗi ghi đúng **mã API trả về thật** (`409 BOOKING_QUESTIONS_CHANGED`), lấy từ response của BE — BFF/FE đổi mã thì gọi thẳng BE để lấy, và ghi thêm mã FE nhận nếu khác.
   Mã trong tài liệu (MSG-, ERR-, YC-…) chỉ để trong ngoặc cho tester theo dõi: `409 BOOKING_QUESTIONS_CHANGED (MSG-17-25)`.
 - QA mô tả **spec yêu cầu hành vi gì**, không chỉ cách sửa. Cách sửa (BE trả mã gì, FE bắt lỗi nào) để dev quyết định — dev có thể không làm được đúng một cách sửa cụ thể.
@@ -50,11 +50,7 @@ Tiêu đề: [Chức năng] Tên màn tiếng Việt (mã): khi <điều kiện/
   - Ví dụ tốt: [Đặt chỗ khách hàng] Trang xác nhận đặt chỗ (U-08): admin sửa câu hỏi bổ sung lúc khách đang đặt → khách bị kẹt, không đặt được nếu không tải lại trang
   - Ví dụ xấu: Lỗi đặt chỗ / Validation không đúng / [U-08] 409 MSG-17-25
 
-Nội dung:
-## Tóm tắt
-1–2 câu: đang làm gì → bị gì → đúng ra phải thế nào.
-**Bên sửa:** FE / BE / FE + BE
-
+Nội dung (không có mục Tóm tắt — tiêu đề + bảng Thực tế ↔ Mong đợi đã đủ để nắm lỗi):
 ## Cách tái hiện
 Màn: <Tên màn (mã)> (nhiều màn thì nối bằng →; màn admin ghi cả tab, ví dụ Chi tiết cơ sở (A-02) › tab Chi tiết (詳細))
 1. Đánh số, mỗi bước 1 thao tác, có dữ liệu cụ thể (giá trị nhập, lựa chọn).
@@ -66,15 +62,10 @@ Bug nhiều ca cùng bước: ghi bước chung 1 lần, phần khác nhau giữ
 | --- | --- | --- |
 | 1 | <điều quan sát được> | <đúng phải thế nào> |
 - Số # khớp với số khung trong ảnh. Bug nhiều ca thì thêm cột "Ca / thao tác" (ví dụ cột "Admin đã sửa").
-- Mong đợi theo đặc tả/test case; nguồn ghi ở "Thông tin QA".
-
-## Spec yêu cầu ↔ API hiện tại   (khi có thông tin kỹ thuật quan sát được)
-| # | Spec yêu cầu (hành vi mong đợi) | API hiện tại |
-| --- | --- | --- |
-| 1 | <hệ thống phải làm gì, theo spec; nêu đủ cho từng ca> (MSG-xx) | <status + mã lỗi thật API trả, message> — <hệ quả quan sát được> |
+- Mong đợi theo đặc tả/test case, nêu đủ cho từng ca; nguồn ghi ở "Thông tin QA".
 - Message đúng theo spec: tiếng Nhật + dịch ngắn, mã tài liệu trong ngoặc.
-- KHÔNG chỉ định cách sửa ("BE nên trả 409…", "FE nên bắt lỗi…"). Nếu cần, ghi một dòng: "Cách xử lý: dev quyết định."
-- Giả thuyết ghi rõ "Nghi ngờ:". Không kết luận nguyên nhân như sự thật.
+- KHÔNG chỉ định cách sửa ("BE nên trả 409…", "FE nên bắt lỗi…") — cách sửa để dev quyết định.
+- Không có mục Gợi ý cho dev / Spec yêu cầu ↔ API hiện tại. Thông tin kỹ thuật quan sát được ghi ở "Thông tin QA".
 
 ## Ảnh
 Ảnh đính kèm, hiển thị trong mô tả nếu công cụ hỗ trợ; bug nhiều ca thì ghi "Ca 1", "Ca 2"… trên mỗi ảnh.
@@ -83,11 +74,13 @@ Bug nhiều ca cùng bước: ghi bước chung 1 lần, phần khác nhau giữ
 ## Thông tin QA (dev không cần đọc)
 - **Mức độ:** Severity: S<n> <tên> · Ưu tiên fix: <Khẩn|Cao|TB|Thấp> (S<n><; +1 lý do><; -1 lý do>) · Tần suất: <x/y lần>
   (Giữ đúng dạng "Severity: Sx" để script RTM đọc được. Cách chấm: mục SEVERITY VÀ ƯU TIÊN FIX.)
+- **Bên sửa:** FE / BE / FE + BE
+- **API quan sát được** (khi có): <METHOD /path> → <status + mã lỗi thật API trả> (mã MSG-/ERR- trong ngoặc), message
 - **Môi trường:** <local/test> — FE <commit>, BE <commit>, trình duyệt, locale
 - **Tài khoản, dữ liệu:** role/tài khoản, item (tên + mã), khung giờ, giá trị test
 - **Nguồn đặc tả:** mục tài liệu (doc §, YC-, ERR-, MSG-…), mockup, đường dẫn file tài liệu
 - **TC:** TC ID (kèm Priority) + nửa dòng TC/bước đó kiểm gì · **Yêu cầu gốc:** <issue yêu cầu nếu có>
-- **Ghi chú thêm:** ảnh hưởng tới chức năng khác, workaround, điểm lệch tài liệu, "có thể liên quan …"
+- **Ghi chú thêm:** ảnh hưởng tới chức năng khác, workaround, điểm lệch tài liệu, "có thể liên quan …", giả thuyết ghi rõ "Nghi ngờ:" (không kết luận nguyên nhân như sự thật)
 Lỗi FE: gán cho qa-config.json backlog.assignees.FE · Lỗi BE: gán cho qa-config.json backlog.assignees.BE
 
 ## Ảnh bằng chứng (Evidence)
