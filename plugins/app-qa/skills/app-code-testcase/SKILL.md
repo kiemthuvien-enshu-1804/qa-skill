@@ -30,7 +30,7 @@ Phạm vi → kiểm kê nhánh (`B-<hàm>-<số>`, `file:dòng`) → đối chi
 
 Áp dụng trong kit:
 - **Không trùng TC black-box**: nhánh đã có TC cùng điều kiện + Expected → ghi vào cột "TC đã có", không sinh mới. TC đã có nhưng thiếu một phía (else / biên / null) → chỉ sinh phía còn thiếu.
-- **Mã TC** nối tiếp mã trong `<M>_TestCase.csv` của module. **Qxx** nối tiếp Phần B TestDesign. **TD** dùng lại TD-xx đã có, cần dữ liệu mới thì thêm TD mới (sẽ đưa cho `app-testdata`).
+- **Mã TC** nối tiếp mã trong `<M>_TestCase.csv` của module. **Câu hỏi** viết theo rule 09, mã `Q-<M>-nn` lấy bằng `qa_questions.mjs next --module <M>`, ghi vào sổ `TESTCASE/QA_Questions.csv` (Trạng thái Nháp); câu đã có thì dùng lại mã. **TD** dùng lại TD-xx đã có, cần dữ liệu mới thì thêm TD mới (sẽ đưa cho `app-testdata`).
 - **Nhánh phân quyền / truy cập theo ID / input số** → lấy cách test và mong đợi theo `05_Security_Checklist.md` (AZ02–AZ04, IN01…), Rule ghi thêm mã danh mục. Mục thuộc bộ `TC-SEC-COMMON-xx` thì chỉ tham chiếu.
 - **SPEC-CONFLICT, thiếu kiểm tra quyền, nhánh bỏ qua kiểm tra (kiểu QR master)** → Risk I=3, đưa lên đầu Phần C/D để `review.specOwner` chốt sớm.
 - Secret / hard-code key trong code: chỉ ghi `file:dòng` ở Phần D, **không chép giá trị**.

@@ -7,13 +7,14 @@
 //   node tc_csv.mjs rtm   <a.csv> [b.csv ...] [--rules R01,R02] [--results <runs/ | results.json>[,...]] [--bugs <bugs.json>]
 //                         [--out TESTCASE/RTM.csv]                                       → RTM đầy đủ (Req/Rule ↔ nguồn ↔ màn/API/field/TD ↔ TC ↔ kết quả ↔ bug)
 //   node tc_csv.mjs impact <a.csv> [b.csv ...] [--rule R03,R05] [--tc TC-01] [--screen A01] [--api "POST /orders"] [--field email]
-//                         [--td TD-02] [--source "3.2"] [--req REQ-01] [--cr CH-012] [--code app/Services/QrService.php] [--limit 5] [--json out.json]
+//                         [--td TD-02] [--source "3.2"] [--req REQ-01] [--cr CH-012] [--code app/Services/QrService.php] [--q Q-M2-03] [--limit 5] [--json out.json]
 //                                                                                        → TC bị ảnh hưởng: L1 trực tiếp, L2 liên quan (hồi quy)
 //   node tc_csv.mjs plan  <a.csv> [b.csv ...] [--max 40]                                → thứ tự chạy Smoke → P1 → P2 → P3 (điểm rủi ro giảm dần); --max cắt giảm (giữ Smoke + P1)
 //
 // Khoá truy vết trong cột Remarks, ngăn bằng "|" (khoá nào không có thì bỏ qua):
 //   Rule: R03, AZ03 | Req: REQ-01 | Màn: A01 | API: POST /orders | Field: email, phone | TD: TD-02 | Nguồn: §3.2 | Risk: I3L2 | Smoke | Pri: <lý do lệch bảng> | CR: CH-012 | Mockup: ...
 //   TC sinh từ code (app-code-testcase): thêm | Branch: B-store-03 | Code: app/Http/Controllers/OrderController.php:58 | Gen: AI
+//   TC còn chờ câu hỏi QA (rule 09): thêm | Q: Q-M2-03
 // --bugs: file JSON từ `backlog.mjs issues --type Bug --all --json <file>` (TC ID và "Severity: S1..S4" được tìm trong tiêu đề + mô tả bug).
 // Exit 1 nếu check có lỗi.
 import fs from 'node:fs';
@@ -35,8 +36,8 @@ const rulesOf = (r) => {
 const stepCount = (s) => String(s || '').split(/\r?\n/).filter((l) => /^\s*\d+[.)]/.test(l)).length || (String(s).trim() ? 1 : 0);
 
 // ---- Khoá truy vết trong Remarks ----
-const KEY_ALIAS = { rule: 'rule', req: 'req', requirement: 'req', 'màn': 'screen', 'man': 'screen', screen: 'screen', api: 'api', field: 'field', td: 'td', 'nguồn': 'source', nguon: 'source', source: 'source', cr: 'cr', code: 'code', 'tham chiếu': 'ref', ref: 'ref' };
-const TRACE_KEYS = ['rule', 'req', 'source', 'screen', 'api', 'field', 'td', 'cr', 'code'];
+const KEY_ALIAS = { rule: 'rule', req: 'req', requirement: 'req', 'màn': 'screen', 'man': 'screen', screen: 'screen', api: 'api', field: 'field', td: 'td', 'nguồn': 'source', nguon: 'source', source: 'source', cr: 'cr', code: 'code', q: 'q', 'tham chiếu': 'ref', ref: 'ref' };
+const TRACE_KEYS = ['rule', 'req', 'source', 'screen', 'api', 'field', 'td', 'cr', 'code', 'q'];
 const norm = (s) => String(s).trim().toLowerCase().replace(/\s+/g, ' ');
 function traceOf(r) {
   const t = Object.fromEntries(TRACE_KEYS.map((k) => [k, []]));
@@ -154,12 +155,12 @@ if (cmd === 'rtm') {
   const all = loadRows(files);
   const res = latestResults(args.results);
   const bugs = bugsByTc(args.bugs, all.map((r) => r['Test Case ID']).filter(Boolean));
-  const HEAD = ['Rule', 'Req', 'Nguồn', 'Màn', 'API', 'Field', 'TD', 'CR', 'Code', 'Test Case ID', 'Test Case Name', 'Module', 'Priority', 'Risk', 'Smoke', 'File', 'Kết quả gần nhất', 'Lần chạy', 'Bug', 'Bug mở'];
+  const HEAD = ['Rule', 'Req', 'Nguồn', 'Màn', 'API', 'Field', 'TD', 'CR', 'Code', 'Q', 'Test Case ID', 'Test Case Name', 'Module', 'Priority', 'Risk', 'Smoke', 'File', 'Kết quả gần nhất', 'Lần chạy', 'Bug', 'Bug mở'];
   const out = [];
   for (const r of all) {
     const t = r._t, id = r['Test Case ID'], lr = res.get(id), bs = bugs.get(id) || [];
     for (const rule of t.rule.length ? t.rule : ['(không rule)']) out.push({
-      Rule: rule, Req: t.req.join(', '), 'Nguồn': t.source.join(' / '), 'Màn': t.screen.join(', '), API: t.api.join(', '), Field: t.field.join(', '), TD: t.td.join(', '), CR: t.cr.join(', '), Code: t.code.join(', '),
+      Rule: rule, Req: t.req.join(', '), 'Nguồn': t.source.join(' / '), 'Màn': t.screen.join(', '), API: t.api.join(', '), Field: t.field.join(', '), TD: t.td.join(', '), CR: t.cr.join(', '), Code: t.code.join(', '), Q: t.q.join(', '),
       'Test Case ID': id, 'Test Case Name': r['Test Case Name'], Module: r.Module, Priority: r.Priority, File: r._file,
       'Kết quả gần nhất': lr?.status || 'Chưa chạy', 'Lần chạy': lr?.run || '', Bug: bs.map((b) => `${b.key} [${b.status}${sevOf(b) ? ' ' + sevOf(b) : ''}]`).join(', '), 'Bug mở': bs.filter(isOpenBug).map((b) => b.key).join(', '),
       Risk: t.risk ? `I${t.risk.i}L${t.risk.l}=${t.risk.score}` : '', Smoke: t.smoke ? 'Y' : '',
@@ -215,8 +216,8 @@ if (cmd === 'rtm') {
 // ---- Impact ----
 if (cmd === 'impact') {
   const all = loadRows(files);
-  const f = { rule: list(args.rule), tc: list(args.tc), screen: list(args.screen), api: list(args.api), field: list(args.field), td: list(args.td), source: list(args.source), req: list(args.req), cr: list(args.cr), code: list(args.code) };
-  if (!Object.values(f).some((v) => v.length)) die('impact cần ít nhất 1 bộ lọc: --rule --tc --screen --api --field --td --source --req --cr --code');
+  const f = { rule: list(args.rule), tc: list(args.tc), screen: list(args.screen), api: list(args.api), field: list(args.field), td: list(args.td), source: list(args.source), req: list(args.req), cr: list(args.cr), code: list(args.code), q: list(args.q) };
+  if (!Object.values(f).some((v) => v.length)) die('impact cần ít nhất 1 bộ lọc: --rule --tc --screen --api --field --td --source --req --cr --code --q');
   // Code: so theo file (bỏ ":dòng", \ → /), khớp khi một bên là đuôi đường dẫn của bên kia
   const codeFile = (v) => norm(v).replace(/\\/g, '/').replace(/:\d+(-\d+)?$/, '').replace(/^\.\//, '');
   const sameFile = (a, b) => { const x = codeFile(a), y = codeFile(b); return x === y || x.endsWith('/' + y) || y.endsWith('/' + x); };
@@ -238,6 +239,8 @@ if (cmd === 'impact') {
     if (has(t.td, f.td)) add(L1, r, `TD ${t.td.filter((x) => has([x], f.td)).join(',')}`);
     const codeHit = t.code.filter((v) => f.code.some((w) => sameFile(v, w)));
     if (codeHit.length) add(L1, r, `Code ${codeHit.join(',')}`);
+    const qHit = f.q.filter((w) => has(t.q, [w]) || norm(r['Expected Result'] || '').includes(norm(w)));
+    if (qHit.length) add(L1, r, `Q ${qHit.join(',')}`);
   }
   // L2: chia sẻ rule / màn / API / TD với TC ở L1 (hồi quy)
   const seed = { rule: new Set(), screen: new Set(), api: new Set(), td: new Set() };
@@ -294,6 +297,8 @@ for (const [i, r] of rows.entries()) {
   else if (n > 6) errs.push(`${at}: ${n} bước — tối đa 6 bước/case`);
   if (!String(r['Expected Result'] || '').trim()) errs.push(`${at}: thiếu Expected Result`);
   if (/hệ thống xử lý đúng|hoạt động bình thường|hiển thị đúng\s*$/i.test(r['Expected Result'] || '')) warns.push(`${at}: Expected chung chung — ghi cụ thể message / giá trị`);
+  if (/CẦN XÁC NHẬN/i.test(r['Expected Result'] || '')) warns.push(`${at}: Expected còn [CẦN XÁC NHẬN] — chưa import / chạy được; để ở file nháp hoặc Phần B TestDesign tới khi câu hỏi được trả lời (rule 09)`);
+  if (/chờ\s+Q-/i.test(r['Expected Result'] || '') && !traceOf(r).q.length) warns.push(`${at}: Expected chờ câu hỏi nhưng Remarks chưa ghi "Q: Q-<M>-nn"`);
   if (!rulesOf(r).length && !/^COMMON/i.test(id)) warns.push(`${at}: Remarks chưa ghi "Rule: Rxx" — không truy vết được`);
   else {
     const t = traceOf(r);

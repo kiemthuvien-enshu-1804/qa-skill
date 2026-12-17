@@ -92,6 +92,8 @@
   "review": {
     "_note": "Người chốt câu hỏi spec / lệch tài liệu-mockup, ghi trong test case và bug",
     "specOwner": "<tên>",
+    "questionLanguage": "vi+ja",
+    "_questionLanguage_note": "Ngôn ngữ câu hỏi QA gửi specOwner (rule 09): ja | vi | vi+ja",
     "verifyMode": "approve",
     "regressionLimit": 5
   }

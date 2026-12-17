@@ -48,7 +48,10 @@ node "$S/tc_csv.mjs" rtm "$T"/TESTCASE/*_TestCase.csv --results runs --bugs runs
 3. Bug được kết luận là lỗi spec/mockup (`[Lỗi spec/mockup]…`) → xử lý như một CR.
 
 ### Đầu vào là Qxx được chốt
-Rule gắn với Qxx (Phần B của TestDesign) → `impact --rule <rule đó>`; TC viết theo giả định trái với câu trả lời → SỬA.
+1. Câu trả lời đã ghi vào sổ (`qa_questions.mjs set … --status "Đã trả lời"`, xem `app-spec-review` mục 5).
+2. `node "$S/qa_questions.mjs" pending "$T/TESTCASE/QA_Questions.csv" "$T"/TESTCASE/*_TestCase.csv "$T"/TESTCASE/*_CodeBased_TestCase.csv "$T"/TESTCASE/*_TestDesign.md` → nơi đang chờ câu đó.
+3. `node "$S/tc_csv.mjs" impact "$T"/TESTCASE/*_TestCase.csv --q Q-<M>-nn --rule <rule gắn với câu hỏi>`: TC có `Q:` / "chờ Q-…" → SỬA; "Điều kiện test chờ" ở Phần B TestDesign và TC `[CẦN XÁC NHẬN]` ở file CodeBased → THÊM; TC viết trái với câu trả lời → SỬA.
+4. Áp dụng xong → `qa_questions.mjs set --id Q-<M>-nn --status Đóng --doc "<commit / CH-xxx | Chưa>"`.
 
 ## 3. Phân loại và xuất file
 Đọc L1 / L2 do script đưa ra, rồi **tự đánh giá từng TC** (script chỉ khoanh vùng, không biết nội dung có còn đúng không): SỬA / THÊM / BỎ / CHẠY LẠI / GIỮ, TD-xx cần đổi, kết quả PASS bị vô hiệu, bug liên quan. Xuất `TESTCASE/<M>_Impact_<CH-xxx|BUGKEY>_<YYYYMMDD>.md` theo Phần A–F của rule 07.

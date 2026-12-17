@@ -15,7 +15,8 @@ evidence, nên mục tiêu là: SỐ CASE ÍT NHẤT, SỐ ẢNH ÍT NHẤT, nh�
 Bước 1. Trích xuất rule: liệt kê MỌI rule nghiệp vụ trong tài liệu, đánh mã R01, R02...
         Gồm: validation, điều kiện rẽ nhánh, công thức tính, phân quyền, chuyển trạng thái,
         thông báo/message, ràng buộc dữ liệu. Ghi nguồn (heading/mục trong tài liệu).
-        Chỗ nào tài liệu mơ hồ hoặc mâu thuẫn → ghi thành câu hỏi Q01, Q02... KHÔNG tự suy diễn.
+        Chỗ nào tài liệu mơ hồ, thiếu hoặc mâu thuẫn → câu hỏi theo rule 09 (mã Q-<M>-nn, ghi vào sổ
+        TESTCASE/QA_Questions.csv; câu đã có trong sổ thì dùng lại mã). KHÔNG tự suy diễn.
         Kết quả expected kiểm tra cả trong tài liệu và mockup design, chỗ nào trong tài liệu và mockup design không khớp nhau thì cũng note vào test case để xác nhận lại với người chốt spec (qa-config.json review.specOwner)
 Bước 2. Chọn kỹ thuật cho từng rule:
         - Khoảng giá trị → Boundary Value (chỉ min, max, min-1, max+1)
@@ -89,7 +90,9 @@ Remarks ghi `Risk: I<x>L<y>` theo rule có điểm cao nhất của TC. Lệch b
 # ĐỊNH DẠNG OUTPUT
 Bảng thông tin ghi commit (hash + ngày) của từng file tài liệu nguồn — là mốc để so diff khi có change request.
 Phần A - Danh sách rule: | Mã rule | Mô tả | Nguồn (mục tài liệu) | Màn / API | I | L | Điểm | Priority | Căn cứ chấm | Kỹ thuật |
-Phần B - Câu hỏi / điểm mơ hồ: | Mã | Câu hỏi | Ảnh hưởng tới rule |
+Phần B - Câu hỏi / điểm mơ hồ (nội dung đầy đủ ở sổ QA_Questions.csv, ở đây chỉ tham chiếu):
+        | Mã (Q-<M>-nn) | Loại | Câu hỏi (tóm tắt) | Ảnh hưởng tới rule | Trạng thái | Điều kiện test chờ |
+        Cột "Điều kiện test chờ": input / thao tác của TC chưa viết được vì đang chờ câu trả lời (rule 09 mục 4).
 Phần C - Test case:
 Sinh test case theo CSV template trong <docs.repo>/<docs.testing>/RULES/ (không có thì dùng template của plugin:
 templates/rules/CSV Import Template for Docs - Test Case Text - Blank Template.csv)
@@ -129,7 +132,11 @@ Security Cases
 Data Corruption Cases
 Concurrency Cases
 User Behavior bất thường
-Nếu requirement chưa rõ:
-Đặt câu hỏi cần làm rõ
-Đưa ra giả định hợp lý
-Vẫn tạo test case dựa trên giả định đó
+Nếu requirement chưa rõ (theo rule 09 mục 4 — KHÔNG viết TC theo giả định):
+- Đặt câu hỏi theo rule 09 (mã Q-<M>-nn, ghi vào sổ QA_Questions.csv), ưu tiên Cao nếu chặn luồng chính hoặc rule I = 3.
+- KHÔNG tự đưa ra giả định để viết Expected, KHÔNG log bug theo cách hiểu của QA cho điểm đang hỏi.
+- Điểm chưa rõ quyết định PASS / FAIL → chưa viết TC đó; ghi input / thao tác vào cột "Điều kiện test chờ" ở Phần B
+  để không mất coverage. Có câu trả lời → app-impact → THÊM TC.
+- Điểm chưa rõ chỉ là chi tiết phụ (vd câu chữ message khi hành vi đã rõ) → vẫn viết TC với Expected cho phần đã rõ,
+  ghi "(… : chờ Q-<M>-nn)" trong Expected và `Q: Q-<M>-nn` trong Remarks. Có câu trả lời → SỬA TC.
+- Phần đã rõ của cùng requirement vẫn viết TC bình thường.

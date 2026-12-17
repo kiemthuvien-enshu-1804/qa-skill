@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { parseArgs, readJson, env, redact, cfgVal, ENV_SOURCE, USER_ENV_FILE } from './lib.mjs';
+import { parseArgs, readJson, env, redact, cfgVal, ENV_SOURCE, USER_ENV_FILE, parseCsv, today } from './lib.mjs';
 
 const args = parseArgs();
 const res = [];
@@ -53,10 +53,18 @@ else {
   if (!fs.existsSync(t)) fail(`docs.testing không tồn tại: ${t}`);
   else {
     const rules = fs.existsSync(path.join(t, 'RULES')) ? fs.readdirSync(path.join(t, 'RULES')) : [];
-    for (const [n, label] of [['01', 'Test case'], ['02', 'Run test'], ['03', 'Log bug'], ['04', 'Verify bug'], ['06', 'Review test case'], ['07', 'Truy vết / ảnh hưởng'], ['08', 'Test case từ code']]) {
+    for (const [n, label] of [['01', 'Test case'], ['02', 'Run test'], ['03', 'Log bug'], ['04', 'Verify bug'], ['06', 'Review test case'], ['07', 'Truy vết / ảnh hưởng'], ['08', 'Test case từ code'], ['09', 'Câu hỏi QA']]) {
       const f = rules.find((x) => x.startsWith(n) && x.endsWith('.md'));
       f ? ok(`RULES ${label}: ${f}`) : warn(`RULES thiếu ${n}_* (${label}) — skill dùng rule mặc định của plugin (chạy init để chép sang)`);
     }
+    const qf = path.join(t, 'TESTCASE', 'QA_Questions.csv');
+    if (fs.existsSync(qf)) {
+      const { rows: qs } = parseCsv(fs.readFileSync(qf, 'utf8'));
+      const open = qs.filter((r) => ['Nháp', 'Đã gửi'].includes(String(r['Trạng thái']).trim()));
+      const late = open.filter((r) => /^\d{4}-\d{2}-\d{2}$/.test(r['Hạn'] || '') && r['Hạn'] < today());
+      const msg = `Câu hỏi QA: ${qs.length} câu, đang mở ${open.length}, quá hạn ${late.length}`;
+      late.length ? warn(`${msg} (${late.map((r) => r['Q ID']).slice(0, 10).join(', ')}) — qa_questions.mjs list --overdue`) : ok(msg);
+    } else warn('Chưa có sổ câu hỏi TESTCASE/QA_Questions.csv — app-spec-review sẽ tạo (qa_questions.mjs init)');
     const tpl = rules.find((x) => /template/i.test(x) && x.endsWith('.csv'));
     tpl ? ok(`Template CSV: ${tpl}`) : warn('RULES chưa có CSV template — dùng header mặc định');
   }

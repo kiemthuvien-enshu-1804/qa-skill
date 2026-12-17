@@ -34,7 +34,8 @@ Chú ý những chỗ hay sót:
 - Chuyển trạng thái bị cấm có rủi ro cao chưa có TC.
 - Phân quyền: role không được phép gọi thẳng API (AZ02), ID của user / tenant khác (AZ03/AZ04).
 - Màn dữ liệu cá nhân / màn hoàn tất thiếu TC đổi vai giữa luồng.
-- Message lấy từ tài liệu nhưng mockup ghi khác mà chưa có Qxx.
+- Message lấy từ tài liệu nhưng mockup ghi khác mà chưa có câu hỏi.
+- TC viết theo giả định cho điểm đang có câu hỏi mở trong sổ `QA_Questions.csv` (`qa_questions.mjs pending`), hoặc câu hỏi đã trả lời mà TC chưa cập nhật.
 - Cặp TC mâu thuẫn: cùng điều kiện / dữ liệu / role nhưng Expected khác nhau (thường do 2 TC viết từ 2 mục tài liệu khác nhau).
 - Mâu thuẫn bên trong 1 TC: dữ liệu nhập / TD-xx ↔ Pre-Condition ↔ Expected không khớp (role, số ký tự, trạng thái bản ghi).
 

@@ -26,6 +26,7 @@ Với mỗi TC trong CSV, viết `tc(id, name, async (t) => {...}, { account })`
 - Expected: dùng `t.expectText` / `expectVisible` / `expectHidden` / `expectUrl`, hoặc `t.fail('<thực tế cụ thể>')`. Ghi rõ nội dung message hay giá trị thấy được.
 - `t.focus(locator)` để vùng kết quả nằm trọn trong ảnh. Nếu kết quả là toast thì truyền `{ toast: true }`.
 - Không xác minh được expected (expected mơ hồ, thiếu dữ liệu): `t.na('lý do')`, tương ứng テスト不要・不可能.
+- Expected có phần "(… : chờ Q-<M>-nn)" (rule 09): chỉ kiểm phần đã rõ; phần đang chờ câu hỏi không tính FAIL, ghi điều quan sát được vào Actual kèm mã câu hỏi. TC có `[CẦN XÁC NHẬN …]` thì không chạy.
 - Bước Playwright không làm được (mail thật, OTP, kéo thả, đánh giá bằng mắt, thiết bị thật): `tc.manual(id, name, 'lý do')`.
 - Selector ưu tiên role/label/text như người dùng thấy. Không sửa code app để thêm selector.
 - Giữ file `e2e/` lại để verify và regression chạy y hệt.

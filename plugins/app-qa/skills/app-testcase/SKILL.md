@@ -11,6 +11,7 @@ description: Thiết kế test case webapp theo hướng rủi ro từ tài li�
 - **Phạm vi**: module, màn hình, mục tài liệu. Đối chiếu nhánh docs bằng `git -C <docs.repo> log -1 --format="%h %ad" -- <file>`, ghi commit (hash) và ngày của từng file tài liệu nguồn vào bảng thông tin. Commit này là mốc để `app-impact` so diff khi có change request.
 - **Tài liệu**: file đặc tả chính, nhật ký thay đổi (CH-xxx), Q&A, requirement liên quan.
 - **Mockup**: bản export trong `design.local` (HTML/MD/ảnh màn hình) đọc trực tiếp được. Link `design.url` dùng để ghi nguồn. Không đọc được mockup thì ghi `[Mockup không thể hiện]` vào Remarks, không bịa.
+- **Câu hỏi QA đã có**: `node "$S/qa_questions.mjs" list "$T/TESTCASE/QA_Questions.csv" --module <M>` (và `--module COM`). Đã có `<M>_SpecReview_*.md` của `app-spec-review` thì đọc trước. Câu đã trả lời là căn cứ Expected; câu đang mở thì không viết TC theo giả định (mục 2).
 - **TC đã có**: liệt kê `TESTCASE/*_TestCase.csv` (`node "$S/tc_csv.mjs" list <csv>`), không test lại.
 - **Nhóm COMMON đã có**: tìm `COMMON-xx` trong các CSV hiện có, chỉ tham chiếu lại (D1).
 - **Cách hiển thị validation** của từng màn hình (tất cả lỗi cùng lúc hay dừng ở lỗi đầu): đây là căn cứ cho ngoại lệ G2.
@@ -18,6 +19,9 @@ description: Thiết kế test case webapp theo hướng rủi ro từ tài li�
 
 ## 2. Thực hiện đúng 4 bước của rule
 Bước 1 trích rule và câu hỏi, **chấm rủi ro I × L cho từng rule** (mục ĐÁNH GIÁ RỦI RO của rule, ghi căn cứ chấm ở Phần A) → Bước 2 chọn kỹ thuật → Bước 3 sinh TC, gộp và chống trùng → Bước 4 tự kiểm. Rule không có bước nào chưa cover thì giải thích lý do ở Phần D.
+
+### Câu hỏi và điểm chưa rõ (rule 09)
+Chỗ mơ hồ / thiếu / mâu thuẫn / tài liệu ≠ mockup → câu hỏi theo cấu trúc rule 09, thêm vào sổ `TESTCASE/QA_Questions.csv` (Trạng thái Nháp, mã `qa_questions.mjs next --module <M>`), Phần B của TestDesign chỉ tham chiếu mã. **Không viết TC theo giả định**: điểm chưa rõ quyết định PASS / FAIL → chưa viết TC, ghi "Điều kiện test chờ" ở Phần B; chỉ là chi tiết phụ → TC ghi "(… : chờ Q-<M>-nn)" trong Expected + `Q: Q-<M>-nn` trong Remarks. Kiểm sổ: `qa_questions.mjs check`.
 
 ### Bảo mật trong phạm vi chức năng
 Header, cookie, login/reset, CSRF là phần chung của cả webapp, đã nằm trong bộ common `TC-SEC-COMMON-xx` và bộ riêng `TC-SEC-xxx` của `app-security-testcase`. Bộ của chức năng **không test lại** các mục này (D1), chỉ ghi `Tham chiếu: TC-SEC-COMMON-xx` / `TC-SEC-xxx`. Chỉ thêm TC khi chức năng có thành phần riêng, và lấy cách test + mong đợi theo danh mục `05_Security_Checklist.md`:
@@ -72,4 +76,4 @@ Review còn CHƯA ĐẠT mà người dùng vẫn muốn import → làm theo m�
 Không sửa TC trực tiếp. Dùng `app-impact` để xác định TC cần sửa / thêm / bỏ / chạy lại, rồi mới quay lại skill này.
 
 ## Báo cáo cho người dùng
-Đường dẫn các file (TestDesign, CSV, RTM.csv, Review), số rule / TC / ảnh dự kiến, % coverage, kết luận review, danh sách câu hỏi Qxx cần `specOwner` chốt, các điểm lệch tài liệu và mockup.
+Đường dẫn các file (TestDesign, CSV, RTM.csv, Review), số rule / TC / ảnh dự kiến, % coverage, kết luận review, danh sách câu hỏi mới (mã Q-<M>-nn, Cao trước) cần `specOwner` chốt và số TC / điều kiện test đang chờ câu hỏi, các điểm lệch tài liệu và mockup.

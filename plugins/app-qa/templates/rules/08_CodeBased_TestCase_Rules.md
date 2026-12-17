@@ -98,7 +98,7 @@ Phần B - Test case (bản nháp, cũng xuất ra `<M>_CodeBased_TestCase.csv`)
 - Căn cứ Expected: `Rxx` + trích nguyên văn câu trong tài liệu, `AC-xx`, `Coding rule: ...`, hoặc `CẦN XÁC NHẬN (Qxx)`.
 - Gen: luôn `AI`.
 
-Phần C - Câu hỏi cho specOwner / BA (đánh số Qxx nối tiếp Phần B của TestDesign):
+Phần C - Câu hỏi cho specOwner / BA (viết theo rule 09, mã Q-<M>-nn, ghi vào sổ TESTCASE/QA_Questions.csv; câu đã có thì dùng lại mã):
 | Q ID | Branch ID | Câu hỏi | Lý do hỏi (code đang làm gì, tài liệu nói gì / không nói gì) |
 
 Phần D - Nghi vấn trong code:

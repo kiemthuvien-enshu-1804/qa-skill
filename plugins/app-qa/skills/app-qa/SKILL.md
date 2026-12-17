@@ -1,6 +1,6 @@
 ---
 name: app-qa
-description: Điều phối QA webapp (tài liệu đặc tả trên git, mockup Claude Design, test case CSV → review → TestRail, RTM + phân tích ảnh hưởng khi có change request, bug → Backlog). Dùng khi được yêu cầu "QA/test chức năng X của webapp", "viết test case", "sinh test case từ code / diff / PR", "review test case", "RTM", "spec thay đổi", "chạy test run", "xuất test run ra PDF", "log bug", "verify bug", "tạo thư mục QA webapp", "doctor". Không dùng cho website Figma + CMS (đó là plugin web-qa).
+description: Điều phối QA webapp (tài liệu đặc tả trên git, mockup Claude Design, test case CSV → review → TestRail, RTM + phân tích ảnh hưởng khi có change request, bug → Backlog). Dùng khi được yêu cầu "QA/test chức năng X của webapp", "review tài liệu / spec", "soạn câu hỏi QA", "viết test case", "sinh test case từ code / diff / PR", "review test case", "RTM", "spec thay đổi", "chạy test run", "xuất test run ra PDF", "log bug", "verify bug", "tạo thư mục QA webapp", "doctor". Không dùng cho website Figma + CMS (đó là plugin web-qa).
 ---
 
 # App QA: điều phối
@@ -24,6 +24,7 @@ node "$S/doctor.mjs"            # chạy trước mỗi phiên, và khi người
 | Key | Key cá nhân `TESTRAIL_URL/USER/KEY`, `BACKLOG_URL/API_KEY` ở `~/.app-qa/.env` (1 file cho mọi dự án; `.env.local` của thư mục QA ghi đè nếu dự án dùng space khác). Project ID/key ở `qa-config.json`. **Không đọc, in hay ghi key** vào file, bug hay comment, không đặt key trong plugin hay `.env` của app |
 
 ## Quy trình (mỗi bước là một skill)
+0. `app-spec-review` (trước khi viết TC): đọc đặc tả + mockup + tài liệu liên quan → điểm mơ hồ / thiếu / mâu thuẫn → `<M>_SpecReview_<YYYYMMDD>.md` + câu hỏi vào sổ chung `TESTCASE/QA_Questions.csv` (rule 09) → **DỪNG chờ duyệt** → người dùng gửi `specOwner`. Nhận câu trả lời cũng qua skill này
 1. `app-testcase`: đặc tả + mockup → `TESTCASE/<M>_TestDesign.md` + `<M>_TestCase.csv` (có khoá truy vết trong Remarks) + `RTM.csv`
    → `app-testcase-review`: review độc lập → `<M>_Review_<YYYYMMDD>.md`, sửa đến khi **ĐẠT**
    → `app-code-testcase` (khi có source code / diff / PR): đọc code tìm nhánh tài liệu không nhắc → `<M>_CodeBased_<YYYYMMDD>.md` + CSV nháp. Expected chỉ lấy từ tài liệu, thiếu thì Qxx. Review rồi gộp vào `<M>_TestCase.csv` khi người dùng duyệt
@@ -49,7 +50,7 @@ npm install && npm run setup
 
 ## Quy tắc chung (mọi bước)
 - **Trung thực.** Không đổi bước hay dữ liệu để kết quả thành PASS. Không sửa code app, không sửa DB của môi trường dùng chung.
-- **Không tự suy diễn ngoài tài liệu.** Chỗ mơ hồ ghi thành câu hỏi `Qxx`. Chỗ tài liệu lệch mockup thì ghi chú để `review.specOwner` chốt.
+- **Không tự suy diễn ngoài tài liệu, không viết TC theo giả định.** Chỗ mơ hồ ghi thành câu hỏi theo rule 09 (mã `Q-<M>-nn`, sổ `TESTCASE/QA_Questions.csv`, script `qa_questions.mjs`). Chỗ tài liệu lệch mockup thì ghi chú để `review.specOwner` chốt.
 - **Ghi ra ngoài phải được duyệt.** `testrail.mjs` / `backlog.mjs` chỉ ghi khi có `--apply`. Luôn chạy dry-run trước, cho người dùng xem kế hoạch, và chỉ thêm `--apply` khi người dùng nói "Duyệt" / "OK" cho đúng phạm vi đó. Lần duyệt trước không áp dụng cho lần sau.
 - Thông tin còn thiếu (build, dữ liệu, version) thì ghi `[CẦN BỔ SUNG]`, không bịa.
 - Viết bằng ngôn ngữ của rule dự án. Với Entoly là tiếng Việt, giữ nguyên chữ Nhật của UI và message.

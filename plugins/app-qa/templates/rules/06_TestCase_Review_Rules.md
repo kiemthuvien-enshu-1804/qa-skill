@@ -51,8 +51,10 @@ C8. Truy vết: Remarks có `Rule:` + `Nguồn:` + `Risk:` + `Màn:` hoặc `API
     có `TD:` khi dùng dữ liệu chuẩn bị riêng. Thiếu → impact khi có CR/bug sẽ bỏ sót.
 C9. Dữ liệu: TD-xx dùng trong TC có trong mục 1 của TestDesign và chuẩn bị được (không dựa vào dữ liệu người khác đang dùng).
 C10. Tài liệu mơ hồ (SPEC_AMBIGUOUS): tài liệu + mockup không đủ để xác định Expected (thiếu message, giá trị biên,
-    thứ tự xử lý, hành vi khi lỗi…) → không đoán, ghi finding kèm câu hỏi đề xuất Qxx cho người nắm spec (`review.specOwner`);
-    TC liên quan phải ghi mã Qxx ở Remarks, không được để Expected tự đặt như thể đã chốt.
+    thứ tự xử lý, hành vi khi lỗi…) → không đoán, ghi finding kèm câu hỏi đề xuất cho người nắm spec (`review.specOwner`)
+    viết theo cấu trúc rule 09 (vị trí, trích nguyên văn, câu đóng có phương án, ảnh hưởng, ưu tiên); câu đã có trong sổ
+    QA_Questions.csv thì ghi lại mã đó. TC liên quan phải ghi `Q: Q-<M>-nn` ở Remarks, không được để Expected tự đặt
+    như thể đã chốt; TC viết theo giả định cho điểm đang hỏi (rule 09 mục 4) → finding Cao nếu ở rule I = 3, còn lại TB.
 
 # MỨC ĐỘ FINDING
 Cao  — thiếu rule / nhánh rủi ro cao chưa có TC; Expected sai so với tài liệu; cặp TC mâu thuẫn; rule I=3 bị chấm thấp
