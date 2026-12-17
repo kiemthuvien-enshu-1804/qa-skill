@@ -12,6 +12,7 @@ qa-skill/  (repo này)                              qa-<dự-án>/  (mỗi dự 
 │  │  ├─ scripts/ script Node/Python
 │  │  └─ templates/project/  khung thư mục QA website
 │  └─ app-qa/   webapp (git docs + TestRail + Backlog), cấu trúc tương tự
+├─ agents/      7 subagent `appqa-*` thay cho skill của app-qa (agents/README.md)
 └─ README.md
 ```
 
@@ -25,6 +26,9 @@ Hai plugin độc lập: không gọi skill hay script của nhau. Mỗi thư m�
 Cài `app-qa`: `/plugin install app-qa@enshu-qa`. Tạo thư mục QA webapp: nói với Claude *"tạo thư mục QA webapp cho dự án <tên>, docs ở <repo docs>"*.
 Key TestRail/Backlog của `app-qa` là key **cá nhân**, để ở `~/.app-qa/.env` trên máy mỗi người (init tạo file mẫu), **không** để trong plugin hay `.env` của app. Project ID/key ghi ở `qa-config.json` của thư mục QA.
 Quy trình và rule của `app-qa` lấy từ `07_Testing` của dự án Entoly (`RULES/01–04`). Rule của dự án (trong repo docs) được ưu tiên hơn bản mặc định trong `plugins/app-qa/templates/rules/`.
+
+### Webapp bằng agent (thay cho plugin `app-qa`)
+Quy trình `app-qa` đã có bản **subagent Claude Code** ở [`agents/`](agents/): 7 agent `appqa-*` (spec-reviewer, testcase-designer, testcase-reviewer, test-runner, bug-manager, impact-analyst, security-tester), dùng chung script / template / rule của `plugins/app-qa/`. Cài: `node agents/install.mjs` rồi `node agents/install.mjs --workspace <thư mục QA>` (ghi khối điều phối vào `CLAUDE.md`, tắt plugin `app-qa` ở thư mục đó). Chi tiết: [agents/README.md](agents/README.md). Plugin `app-qa` được giữ đến khi agent chạy ổn.
 
 ## Cài lần đầu (mỗi máy, 1 lần)
 > Lệnh `/plugin` **không chạy trong khung chat của extension VS Code** (báo *"/plugin isn't available in this environment"*). Hãy dùng Claude Code CLI trong terminal: cài CLI theo mục [Cài Claude Code CLI trên Windows](#cài-claude-code-cli-trên-windows), rồi chạy lệnh `claude plugin ...` bên dưới, hoặc gõ `claude` để vào chế độ tương tác rồi dùng `/plugin`.
